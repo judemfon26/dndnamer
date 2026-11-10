@@ -35,7 +35,11 @@ Queue is in `pins/COPY_v2.json`. Published so far:
 - [x] v2-tease-tiefling (2026-10-30, pin 897905244478738737)
 - [x] v2-tease-halfling (2026-11-06, pin 897905244478936197)
 - [x] v2-tease-drow (2026-11-06, pin 897905244478936227)
-- [ ] v2-tease-orc, -dwarf
+- [x] v2-tease-orc (2026-11-10, pin 897905244479056050)
+- [x] v2-tease-dwarf (2026-11-10, pin 897905244479056087)
+
+Queue is now EMPTY (2026-11-10). Next run: do not make new pins — run the Review below
+(v2-initial pins hit ~30 days on 2026-11-22).
 
 Note (2026-11-06): `file_upload` only reads session-allowed folders — copy the png to
 `/tmp/dndnamer-pins/` first, then upload from there.
