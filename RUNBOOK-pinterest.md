@@ -41,6 +41,13 @@ Queue is in `pins/COPY_v2.json`. Published so far:
 Queue is now EMPTY (2026-11-10). Next run: do not make new pins — run the Review below
 (v2-initial pins hit ~30 days on 2026-11-22).
 
+Review snapshot (2026-11-13, last 30d, sorted by outbound clicks; account total 16 clicks / 20.22k impr):
+- v1 "18 X Names": ~7.8k impr / 8 clicks (~0.1%) — elf 5,481/3, tiefling 1,083/3, orc 1,013/2, dragonborn 260/0
+- v2-initial "Find It By Your Own Initial": ~335 impr / 6 clicks (~1.8%) — elf 155/5 (3.2%), tiefling 94/1, orc 32/0, drow 30/0, halfling 24/0, dwarf <4
+- v2-tease "Sound Like They Belong to a Culture": ~250 impr / 0 clicks — elf 195/0, tiefling 55/0, rest <4
+Verdict: the initial hook converts ~18x better than v1; tease hook earns nothing. Bottleneck is now
+distribution (v2 gets ~4% of v1's reach), not the hook. Samples are tiny — final read 2026-11-22.
+
 Note (2026-11-06): `file_upload` only reads session-allowed folders — copy the png to
 `/tmp/dndnamer-pins/` first, then upload from there.
 
