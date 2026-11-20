@@ -48,6 +48,14 @@ Review snapshot (2026-11-13, last 30d, sorted by outbound clicks; account total 
 Verdict: the initial hook converts ~18x better than v1; tease hook earns nothing. Bottleneck is now
 distribution (v2 gets ~4% of v1's reach), not the hook. Samples are tiny — final read 2026-11-22.
 
+Review snapshot (2026-11-20, last 30d 10/21–11/20, sorted by outbound clicks; account 22 clicks / 18.3k impr, 21 of the 22 are D&D):
+- v1 "18 X Names": ~7.4k impr / 6 clicks (~0.08%) — elf 4,828/2, orc 1,346/2, tiefling 998/2, dragonborn 239/0
+- v2-initial: ~660 impr / 15 clicks (~2.3%) — elf 379/14 (3.7%), tiefling 147/1, drow 46/0, halfling 43/0, orc 41/0, dwarf tiny/0
+- v2-tease: ~815 impr / 0 clicks — elf 398/0, tiefling 381/0, halfling 19, drow 17, rest tiny
+Verdict: v2 is NOT at zero — the initial hook is ~30x v1's click rate, but almost all of it is the elf pin.
+The tease hook is dead (0 clicks on ~800 impr): never make another tease pin. Channel is small
+(~20 clicks/month) — keep it only as a cheap drip of initial-format pins for high-search races; don't scale it.
+
 Note (2026-11-06): `file_upload` only reads session-allowed folders — copy the png to
 `/tmp/dndnamer-pins/` first, then upload from there.
 
