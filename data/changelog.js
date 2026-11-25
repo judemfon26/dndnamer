@@ -3,6 +3,11 @@
 // the phonotactic table that actually ships.
 export const CHANGELOG = [
   {
+    date: "2026-11-24",
+    title: "Persian, Mongol and Knight generators",
+    body: `Three more traditions join the set. Persian names pair openings like <em>Shah-</em>, <em>Dar-</em> and <em>Rox-</em> with masculine endings such as <em>-shid</em>, <em>-yar</em> and <em>-zad</em>, or feminine ones such as <em>-bano</em>, <em>-dokht</em> and <em>-gol</em>. Mongol names use steppe openings like <em>Tem-</em> and <em>Bat-</em>, closing on <em>-tai</em>, <em>-khan</em> and <em>-bold</em> for men and <em>-ujin</em>, <em>-tuya</em> and <em>-naran</em> for women. The Knight generator follows the Arthurian blend of Welsh openings and French romance endings: <em>-celot</em>, <em>-ivere</em> and <em>-hault</em> for knights, <em>-ette</em>, <em>-iene</em> and <em>-ide</em> for ladies.`,
+  },
+  {
     date: "2026-11-10",
     title: "Greek, Slavic and Aztec generators",
     body: `Three historical traditions join the set, each with its own phonotactic table. Greek names are gendered by their endings: <em>-andros</em>, <em>-okles</em>, <em>-ippos</em> and the patronymic <em>-ides</em> for men, <em>-a</em>, <em>-ope</em>, <em>-ine</em> and <em>-ora</em> for women, spelled with <em>k</em> as the Greeks wrote them. Slavic names weld a root to an ending through a linking vowel — <em>Bog-</em>, <em>Rad-</em>, <em>Yaro-</em> onto <em>-slav</em>, <em>-mir</em>, <em>-gost</em> — with feminine forms in <em>-slava</em>, <em>-mira</em> and <em>-mila</em>. Aztec names close on real Nahuatl noun endings such as <em>-coatl</em>, <em>-tli</em>, <em>-pilli</em> and the honorific <em>-tzin</em>, and are not split by gender because Nahuatl does not mark it.`,
