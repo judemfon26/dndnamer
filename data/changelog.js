@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-29",
+    title: "The Sound of Fantasy Names data report",
+    body: `We measured 26,237 generated names across all 71 traditions and published the results at <a href="/data-report/">The Sound of Fantasy Names</a>: average length and syllables, vowel share, first-letter diversity and signature endings for every generator, with the full dataset free to download as CSV and JSON under CC BY 4.0. Headlines: the average fantasy name is 7.7 letters and 2.7 syllables, elf names are 42.2% vowels against 35.6% for orc names, and 63% of angel names end in -el. The report is computed at build time from the same engine the generators ship, so the page and the datasets cannot drift apart.`,
+  },
+  {
+    date: "2026-12-29",
     title: "Free name API and embed widget v2",
     body: `Every generator now ships as free static JSON at <a href="/api/">the DnD Namer API</a>: a culture catalogue, pre-generated name pools for all 71 traditions, curated meanings for the priority cultures, and an OpenAPI description. No key and no signup; fetch a culture file once, cache it, and sample locally, with a visible attribution link. The <a href="/embed/">embed widget</a> was rebuilt on the same pools, so it finally shows the culture it was asked for, with re-roll, tap-to-copy, star-to-save, gender, count, theme and culture-picker options. Older embed snippets keep working unchanged.`,
   },
