@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Name Generator Widget | DnD Namer</title>
+<style>
+  :root { --accent:#b45309; --bg:#fffaf0; --card:#ffffff; --ink:#1f2430; --muted:#5b6472; --line:#e3dcc9; }
+  html[data-theme="dark"] { --bg:#14161d; --card:#1e212b; --ink:#f2ead8; --muted:#a8adba; --line:#343947; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:14px; background:var(--bg); color:var(--ink);
+         font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+  header { display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  h1 { font-size:1.05rem; margin:0; font-family:Georgia,serif; }
+  .sub { color:var(--muted); font-size:.8rem; margin:2px 0 10px; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  button, select { font:inherit; font-size:.9rem; border-radius:8px; border:1px solid var(--line);
+                   background:var(--card); color:var(--ink); padding:7px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:1px; }
+  ul.names { list-style:none; margin:0; padding:0; display:grid;
+             grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:8px; }
+  ul.names li { display:flex; align-items:center; gap:4px; background:var(--card);
+                border:1px solid var(--line); border-radius:9px; padding:4px 6px 4px 10px; }
+  ul.names .name { flex:1; text-align:left; border:0; background:none; padding:4px 0; font-weight:600; }
+  ul.names .star { border:0; background:none; padding:4px 6px; color:var(--muted); font-size:1rem; }
+  ul.names .star[aria-pressed="true"] { color:var(--accent); }
+  footer { margin-top:12px; font-size:.82rem; color:var(--muted);
+           display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; }
+  a { color:var(--accent); font-weight:600; }
+  .status { min-height:1.2em; font-size:.85rem; color:var(--muted); margin-top:8px; }
+  .error { border:1px solid var(--line); border-radius:9px; padding:12px; background:var(--card); }
+</style>
+</head>
+<body>
+<header><h1 id="title">Name Generator</h1><span class="sub" id="saved-count"></span></header>
+<p class="sub">Tap a name to copy. Star names to keep them in this browser.</p>
+<div class="controls" id="controls">
+  <button class="primary" id="reroll" type="button">Generate new names</button>
+  <span id="gender-controls" role="group" aria-label="Gender"></span>
+  <span id="picker-wrap"></span>
+</div>
+<main id="main"><p class="status">Loading names…</p></main>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<footer>
+  <span>Names by <a id="credit" href="https://dndnamer.com/" target="_top" rel="noopener">DnD Namer</a></span>
+  <a id="full" href="https://dndnamer.com/" target="_top" rel="noopener">Open the full generator</a>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  var slug = String(q.get("culture") || q.get("race") || "elf").toLowerCase().replace(/_/g, "-");
+  if (!/^[a-z0-9-]{2,40}$/.test(slug)) slug = "elf";
+  var gender = ["male", "female", "neutral"].indexOf(q.get("gender")) >= 0 ? q.get("gender") : "neutral";
+  var count = parseInt(q.get("count"), 10);
+  if (!(count >= 4 && count <= 24)) count = 12;
+  var theme = q.get("theme");
+  if (theme === "dark" || (theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.dataset.theme = "dark";
+  }
+  var accent = q.get("accent") || "";
+  if (/^#[0-9a-fA-F]{6}$/.test(accent)) document.documentElement.style.setProperty("--accent", accent);
+  var embedId = q.get("id") || "";
+  var apiBase = new URL("../../api/v1/", location.href);
+  var main = document.getElementById("main");
+  var status = document.getElementById("status");
+  var pool = [], culture = null;
+
+  function saved() {
+    try { return JSON.parse(localStorage.getItem("dnn_embed_saved") || "[]"); }
+    catch (e) { return []; }
+  }
+  function setSaved(list) {
+    try { localStorage.setItem("dnn_embed_saved", JSON.stringify(list.slice(-200))); } catch (e) {}
+    document.getElementById("saved-count").textContent =
+      list.length ? list.length + " saved" : "";
+  }
+  function reportHeight() {
+    var origin = "*";
+    try { if (document.referrer) origin = new URL(document.referrer).origin; } catch (e) {}
+    parent.postMessage(
+      { type: "dndnamer:embed-height", id: embedId, height: document.documentElement.scrollHeight },
+      origin);
+  }
+  function sample(n) {
+    var idx = pool.map(function (_, i) { return i; });
+    var out = [];
+    var buf = new Uint32Array(1);
+    while (out.length < Math.min(n, idx.length)) {
+      crypto.getRandomValues(buf);
+      var j = buf[0] % idx.length;
+      out.push(pool[idx[j]]);
+      idx.splice(j, 1);
+    }
+    return out;
+  }
+  function render() {
+    var list = document.createElement("ul");
+    list.className = "names";
+    var keep = saved();
+    sample(count).forEach(function (name) {
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "name"; btn.textContent = name;
+      btn.title = "Copy " + name;
+      btn.addEventListener("click", function () {
+        var done = function () { status.textContent = "Copied " + name; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(name).then(done, function () {
+            status.textContent = name;
+          });
+        } else { status.textContent = name; }
+      });
+      var star = document.createElement("button");
+      star.type = "button"; star.className = "star"; star.textContent = "★";
+      star.setAttribute("aria-label", "Save " + name);
+      star.setAttribute("aria-pressed", keep.indexOf(name) >= 0 ? "true" : "false");
+      star.addEventListener("click", function () {
+        var listNow = saved();
+        var at = listNow.indexOf(name);
+        if (at >= 0) listNow.splice(at, 1); else listNow.push(name);
+        setSaved(listNow);
+        star.setAttribute("aria-pressed", at >= 0 ? "false" : "true");
+        status.textContent = at >= 0 ? "Removed " + name : "Saved " + name;
+      });
+      li.appendChild(btn); li.appendChild(star); list.appendChild(li);
+    });
+    main.replaceChildren(list);
+    reportHeight();
+  }
+  function genderControls() {
+    var wrap = document.getElementById("gender-controls");
+    wrap.replaceChildren();
+    if (!culture || culture.kind === "place") return;
+    ["male", "female", "neutral"].forEach(function (g) {
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = g[0].toUpperCase() + g.slice(1);
+      b.setAttribute("aria-pressed", g === gender ? "true" : "false");
+      b.addEventListener("click", function () { gender = g; load(); });
+      wrap.appendChild(b);
+    });
+  }
+  function picker() {
+    if (q.get("picker") !== "1") return;
+    fetch(new URL("cultures.json", apiBase))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var select = document.createElement("select");
+        select.setAttribute("aria-label", "Culture");
+        data.cultures.forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c.slug; o.textContent = c.label;
+          if (c.slug === slug) o.selected = true;
+          select.appendChild(o);
+        });
+        select.addEventListener("change", function () { slug = select.value; load(); });
+        document.getElementById("picker-wrap").replaceChildren(select);
+        reportHeight();
+      })
+      .catch(function () { /* picker is optional; generator still works */ });
+  }
+  function fail() {
+    var box = document.createElement("div");
+    box.className = "error";
+    var p = document.createElement("p");
+    p.textContent = "Names could not load here. The full generator has every tradition:";
+    var a = document.createElement("a");
+    a.href = "https://dndnamer.com/" + slug + "-name-generator/";
+    a.target = "_top"; a.rel = "noopener";
+    a.textContent = "Open the generator on DnD Namer";
+    box.appendChild(p); box.appendChild(a);
+    main.replaceChildren(box);
+    reportHeight();
+  }
+  function load() {
+    status.textContent = "";
+    fetch(new URL("names/" + slug + ".json", apiBase))
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        culture = data.culture;
+        pool = data.pools[gender] || data.pools.neutral || [];
+        if (!pool.length) throw new Error("empty pool");
+        document.getElementById("title").textContent = culture.label + " Name Generator";
+        var utm = "?utm_source=embed&utm_medium=widget&utm_campaign=embed_v2";
+        document.getElementById("credit").href = culture.generator_url + utm;
+        document.getElementById("full").href = culture.generator_url + utm;
+        genderControls();
+        render();
+      })
+      .catch(fail);
+  }
+  document.getElementById("reroll").addEventListener("click", function () {
+    if (pool.length) render();
+  });
+  addEventListener("resize", reportHeight);
+  setSaved(saved());
+  picker();
+  load();
+})();
+</script>
+</body>
+</html>
