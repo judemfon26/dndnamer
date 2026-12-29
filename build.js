@@ -443,11 +443,11 @@ write("", page({
 // ---------------------------------------------------------------- book + downloads
 write("/book", page({
   title: `10,000 Fantasy Names — The DnD Namer Book | ${SITE.name}`,
-  desc: `10,000 fantasy names for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms — 40 chapters with naming rules and QR links to free generators. Coming soon to Amazon.`,
+  desc: `10,000 fantasy names for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms — 40 chapters with naming rules and QR links to free generators. Now on Amazon in paperback and Kindle ebook.`,
   canonical: "/book/", h1: "10,000 Fantasy Names",
   crumbs: [{href:"/",label:"Home"},{label:"The Book"}],
   schema: {"@context":"https://schema.org","@type":"Book",name:"10,000 Fantasy Names",author:{"@type":"Organization",name:SITE.name},bookFormat:"https://schema.org/Paperback",numberOfPages:270},
-  body: `<p class="lede"><strong>Coming soon to Amazon</strong> — paperback and ebook. The name generator book for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms.</p>
+  body: `<p class="lede"><strong>Now on Amazon</strong> — paperback and Kindle ebook. The name generator book for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms.</p>
 <section class="prose"><h2>What is inside</h2>
 <p>Exactly 10,000 counted names across 40 chapters of 250: peoples, callings, cultures, and places and powers. Every chapter carries a naming-rules box, pronunciation and meaning glosses, and a QR code linking back to the matching free generator on this site, so the book and the tools work as one system at the table.</p>
 <p>Bonus back matter, excluded from the count: 300 epithets, a family-name combiner, a d100 index and a session tracker.</p>
