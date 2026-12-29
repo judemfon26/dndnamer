@@ -167,3 +167,6 @@ footer .updated{margin:.2rem 0 0;font-size:.8rem;opacity:.9}
   .count-wrap{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto}}
+.book-banner{border:1px solid var(--acc,#e0651f);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
+.example-names{columns:2;column-gap:2rem}
+@media(max-width:640px){.example-names{columns:1}}
