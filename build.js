@@ -14,6 +14,7 @@ import { CHANGELOG } from "./data/changelog.js";
 import { SEO20 } from "./data/seo20.js";
 import { CLASSES, RACE_CLASS } from "./data/race-class.js";
 import { buildApi } from "./scripts/build-api.mjs";
+import { buildFoundry } from "./scripts/build-foundry.mjs";
 
 function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 
@@ -848,6 +849,20 @@ print(random.choice(data["pools"]["neutral"]))</code></pre>
 </script>`
 }));
 
+
+// Foundry module landing (manifest + zip generated below into dist/foundry/)
+write("/foundry", page({
+  title:`DnD Namer for Foundry VTT | ${SITE.name}`,
+  desc:`Free Foundry VTT module: generate fantasy names for 66 cultures plus taverns, guilds, cities, ships and kingdoms inside your world. Manifest install, no signup.`,
+  canonical:"/foundry/", h1:"DnD Namer for Foundry VTT",
+  crumbs:[{href:"/",label:"Home"},{label:"Foundry module"}],
+  schema:{"@type":"WebApplication",name:"DnD Namer Foundry Module",url:`https://${SITE.domain}/foundry/`,applicationCategory:"GameApplication",operatingSystem:"Foundry VTT",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
+  body:`<p class="lede">Generate names inside Foundry from each tradition's documented phonetics: 66 cultures plus taverns, guilds, cities, ships and kingdoms. Save names to a campaign bank, or drop them straight into Actors, Journals and chat. Free, no signup, and the module makes no network calls.</p>
+<section class="prose"><h2>Install by manifest URL</h2><p>In Foundry, open Add-on Modules, choose Install Module, and paste this manifest URL:</p><pre><code>https://${SITE.domain}/foundry/module.json</code></pre><p>Prefer a manual install. Download <a href="/foundry/dndnamer.zip">dndnamer.zip</a>, unzip it into your Foundry Data/modules folder so the folder is named dndnamer, then enable DnD Namer in your world module settings.</p></section>
+<section class="prose"><h2>Using it at the table</h2><p>Open the generator from Settings, then DnD Namer, pick a culture or place type, choose gender and count, and generate. Each name can be copied, saved to the campaign bank, turned into an Actor, added to a Journal, or posted to chat for the whole table. Macros can call game.dndnamer.generate, game.dndnamer.open and game.dndnamer.bank, so a hotbar button can name the next innkeeper mid-scene without breaking flow.</p><p>The module is system-agnostic, stores only names you explicitly save in your world settings, and collects no data. Names follow the same phonetic rules as the generators on this site, so a tiefling generated in Foundry sounds like a tiefling from the <a href="/tiefling-name-generator/">tiefling generator</a>, and the full meanings, conventions and guides stay one click away.</p></section>
+<section class="prose"><h2>More tools for game masters</h2><p>Pair the module with the <a href="/bank/">Saved Name Bank</a> for session prep, the <a href="/tools/">DM tools</a> for NPCs, taverns, loot and quest hooks, the <a href="/api/">name API and embed widget</a> for your campaign site, and the <a href="/book/">10,000 Fantasy Names book</a> for an offline library at the table. Unofficial fan tool, not affiliated with any game publisher. Corrections and requests: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>.</p></section>`
+}));
+
 // ------------------------------------------------------------- sitemap + robots
 const lastmod = CHANGELOG[0].date;
 const segments = {
@@ -869,6 +884,8 @@ fs.cpSync("public", OUT, { recursive: true });
 
 // Static API v1 JSON pools, generated from the same tables as the pages.
 const apiStats = buildApi(OUT);
+const foundryStats = buildFoundry(OUT);
+console.log(`foundry module: v${foundryStats.version}, ${foundryStats.files} files, zip ${foundryStats.zip_bytes} bytes`);
 console.log(`api v1: ${apiStats.cultures} cultures, ${apiStats.meanings_files} meanings files, ${apiStats.total_pool_names} pool names, ${apiStats.json_bytes} json bytes`);
 
 console.log(`built ${urls.length} pages -> ${OUT}/`);
