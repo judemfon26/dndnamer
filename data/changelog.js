@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-29",
+    title: "Village, dungeon, castle, forest, mountain, island, temple and river generators, plus Premium waitlist",
+    body: `Eight place generators join the <a href="/place-name-generator/">place hub</a>, each built on its own naming grammar: <a href="/village-name-generator/">villages</a> fuse crop, animal and clearing elements like real hamlets; <a href="/dungeon-name-generator/">dungeons</a> pair a condition with a structure; <a href="/castle-name-generator/">castles</a> carry heraldry and stone; <a href="/forest-name-generator/">forests</a>, <a href="/mountain-name-generator/">mountains</a>, <a href="/island-name-generator/">islands</a> and <a href="/river-name-generator/">rivers</a> follow landscape description; <a href="/temple-name-generator/">temples</a> declare a patron, relic or miracle. Every page documents the convention, and the new generators flow into the free API, embed widget and data report automatically. We also opened a <a href="/premium/">Premium waitlist</a> to test demand for synced Name Bank collections, campaign workspaces, bulk generation and commercial licensing. Joining is free, charges nothing, and every generator stays free either way.`,
+  },
+  {
+    date: "2026-12-29",
     title: "Google Analytics 4 measurement",
     body: `The site now measures traffic with Google Analytics 4 so we can see which generators, guides and tools people actually use and whether the book and printables are being found. The privacy policy describes exactly what is collected and how to opt out. Names you generate or save, collections, notes, tags and email addresses are not sent to Analytics, and bank share-link contents are stripped from the page address before any analytics hit. The embed widget remains analytics-free.`,
   },
