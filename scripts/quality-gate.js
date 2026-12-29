@@ -301,3 +301,101 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
   }
   console.log("saved name bank: page, bundle, sitemap, nav and privacy disclosure present");
 }
+
+// ---- API v1 + Embed v2 surface --------------------------------------------
+// Static JSON pools and the culture-correct widget are the developer funnel:
+// every generator must have a pool file, pools must be honest (non-empty,
+// duplicate-free, counts matching payloads), meanings files must match the
+// catalogue, docs must be indexable and in the sitemap, and the widget must
+// stay noindex with no ad code.
+{
+  const { RACES: API_RACES } = await import("../lib/generate.js");
+  const { SEO20: API_SEO20 } = await import("../data/seo20.js");
+  const apiSlug = k => k.replace(/_/g, "-");
+  const readJson = f => {
+    if (!fs2.existsSync(f)) { console.error(`GATE: api file missing ${f}`); process.exit(1); }
+    try { return JSON.parse(fs2.readFileSync(f, "utf8")); }
+    catch (e) { console.error(`GATE: api file invalid JSON ${f}: ${e.message}`); process.exit(1); }
+  };
+  const index = readJson("dist/api/v1/index.json");
+  const catalogue = readJson("dist/api/v1/cultures.json");
+  const openapi = readJson("dist/api/v1/openapi.json");
+  const raceKeys = Object.keys(API_RACES);
+  if (catalogue.count !== raceKeys.length || catalogue.cultures.length !== raceKeys.length) {
+    console.error(`GATE: api cultures count ${catalogue.count} != generators ${raceKeys.length}`); process.exit(1);
+  }
+  if (index.culture_count !== raceKeys.length) {
+    console.error(`GATE: api index culture_count ${index.culture_count} != ${raceKeys.length}`); process.exit(1);
+  }
+  if (!openapi.openapi || !openapi.paths || !Object.keys(openapi.paths).length) {
+    console.error("GATE: api openapi.json missing openapi/paths"); process.exit(1);
+  }
+  let poolNames = 0, meaningsFiles = 0;
+  for (const key of raceKeys) {
+    const s = apiSlug(key), R = API_RACES[key];
+    const data = readJson(`dist/api/v1/names/${s}.json`);
+    if (data.culture?.slug !== s) { console.error(`GATE: api names/${s}.json culture slug mismatch`); process.exit(1); }
+    const genders = R.sep ? ["neutral"] : ["male", "female", "neutral"];
+    for (const g of genders) {
+      const pool = data.pools?.[g];
+      if (!Array.isArray(pool) || !pool.length) { console.error(`GATE: api ${s} ${g} pool empty/missing`); process.exit(1); }
+      if (new Set(pool).size !== pool.length) { console.error(`GATE: api ${s} ${g} pool has duplicates`); process.exit(1); }
+      if (data.pool_counts?.[g] !== pool.length) { console.error(`GATE: api ${s} ${g} pool_counts mismatch`); process.exit(1); }
+      poolNames += pool.length;
+    }
+    if (R.sep && (data.pools.male || data.pools.female)) {
+      console.error(`GATE: api place ${s} must ship neutral pool only`); process.exit(1);
+    }
+    const cat = catalogue.cultures.find(c => c.slug === s);
+    if (!cat) { console.error(`GATE: api catalogue missing ${s}`); process.exit(1); }
+    const hasMeanings = !!API_SEO20[`${s}-name-generator`];
+    if (hasMeanings !== !!cat.meanings_url) {
+      console.error(`GATE: api catalogue meanings_url mismatch for ${s}`); process.exit(1);
+    }
+    if (hasMeanings) {
+      const m = readJson(`dist/api/v1/meanings/${s}.json`);
+      if (!Array.isArray(m.names) || m.count !== m.names.length || !m.names.length
+        || m.names.some(n => !n.name || !n.meaning)) {
+        console.error(`GATE: api meanings/${s}.json malformed`); process.exit(1);
+      }
+      meaningsFiles++;
+    }
+  }
+  const nameFiles = fs2.readdirSync("dist/api/v1/names").filter(f => f.endsWith(".json")).length;
+  const meaningFilesOnDisk = fs2.readdirSync("dist/api/v1/meanings").filter(f => f.endsWith(".json")).length;
+  if (nameFiles !== raceKeys.length || meaningFilesOnDisk !== meaningsFiles) {
+    console.error(`GATE: api files on disk names=${nameFiles} meanings=${meaningFilesOnDisk}, expected ${raceKeys.length}/${meaningsFiles}`); process.exit(1);
+  }
+  // Docs page: indexable, deep, in sitemap-pages; JSON endpoints out of sitemaps.
+  const docs = fs2.readFileSync("dist/api/index.html", "utf8");
+  if (/content="noindex/.test(docs)) { console.error("GATE: /api/ docs page is noindexed"); process.exit(1); }
+  const docsWords = docs.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  if (docsWords < 300) { console.error(`GATE: /api/ docs thin: ${docsWords}w < 300`); process.exit(1); }
+  for (const needle of ["/api/v1/names/{culture}.json", "data-culture", "Attribution and licence", 'id="try-culture"']) {
+    if (!docs.includes(needle)) { console.error(`GATE: /api/ docs missing ${needle}`); process.exit(1); }
+  }
+  const pagesSitemap2 = fs2.readFileSync("dist/sitemap-pages.xml", "utf8");
+  if (!pagesSitemap2.includes("https://dndnamer.com/api/")) {
+    console.error("GATE: /api/ missing from sitemap-pages.xml"); process.exit(1);
+  }
+  if (/api\/v1\/[^<]*\.json/.test(sitemapXml)) {
+    console.error("GATE: api JSON endpoints must stay out of sitemaps"); process.exit(1);
+  }
+  // Embed v2: loader options, widget standalone/noindex/no-ads, headers file.
+  const loader = fs2.readFileSync("dist/embed.js", "utf8");
+  for (const needle of ["data-culture", "data-race", "dndnamer:embed-height", "/embed/widget/"]) {
+    if (!loader.includes(needle)) { console.error(`GATE: embed.js v2 missing ${needle}`); process.exit(1); }
+  }
+  const widget = fs2.readFileSync("dist/embed/widget/index.html", "utf8");
+  if (!/content="noindex/.test(widget)) { console.error("GATE: embed widget must be noindex"); process.exit(1); }
+  if (widget.includes("adsbygoogle")) { console.error("GATE: embed widget must contain no AdSense code"); process.exit(1); }
+  if (!widget.includes("api/v1/")) { console.error("GATE: embed widget does not fetch the API pools"); process.exit(1); }
+  const embedPage = fs2.readFileSync("dist/embed/index.html", "utf8");
+  for (const needle of ["data-culture", 'href="/api/"']) {
+    if (!embedPage.includes(needle)) { console.error(`GATE: /embed/ page missing ${needle}`); process.exit(1); }
+  }
+  if (!fs2.existsSync("dist/_headers") || !fs2.readFileSync("dist/_headers", "utf8").includes("Access-Control-Allow-Origin")) {
+    console.error("GATE: dist/_headers missing CORS rules for the API"); process.exit(1);
+  }
+  console.log(`api v1 + embed v2: ${nameFiles} name pools (${poolNames} names), ${meaningsFiles} meanings files, docs ${docsWords}w in sitemap, widget noindex/no-ads, loader v2, headers present`);
+}
