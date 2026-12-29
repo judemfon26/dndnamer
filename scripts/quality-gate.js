@@ -433,3 +433,33 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
   if (!home2.includes('href="/data-report/"')) { console.error("GATE: homepage does not link the data report"); process.exit(1); }
   console.log(`data report: page + stats.csv/json (${stats.totals.namesAnalysed} names, ${stats.generators} traditions) in sitemap, homepage linked`);
 }
+
+// GA4 measurement: tag on template + tool pages, sanitized page_location
+// (bank ?share= contents must never reach GA), privacy disclosure, and the
+// embed widget stays analytics-free.
+{
+  const GA = "G-YF7ZH51WHC";
+  let gaPages = 0, gaTools = 0;
+  (function sweepGa(d) {
+    for (const e of fs2.readdirSync(d, { withFileTypes: true })) {
+      const p7 = path5.join(d, e.name);
+      if (e.isDirectory()) { sweepGa(p7); continue; }
+      if (!e.name.endsWith(".html")) continue;
+      const html = fs2.readFileSync(p7, "utf8");
+      const isWidget = p7.includes(`${path5.sep}embed${path5.sep}widget${path5.sep}`);
+      if (isWidget && html.includes("googletagmanager")) { console.error("GATE: embed widget must contain no GA4 code"); process.exit(1); }
+      if (html.includes(`gtag/js?id=${GA}`)) {
+        gaPages++;
+        if (!html.includes(`gtag("config","${GA}",{page_location:clean(location.href)`)) { console.error(`GATE: GA4 config unsanitized in ${p7}`); process.exit(1); }
+        if (p7.includes(`${path5.sep}tools${path5.sep}`)) gaTools++;
+      }
+    }
+  })("dist");
+  if (gaTools !== 6) { console.error(`GATE: GA4 on ${gaTools}/6 tool pages`); process.exit(1); }
+  if (gaPages < 1000) { console.error(`GATE: GA4 only on ${gaPages} pages`); process.exit(1); }
+  const priv = fs2.readFileSync("dist/privacy/index.html", "utf8");
+  for (const needle of ["Google Analytics 4", "gaoptout", "share-link contents are stripped"]) {
+    if (!priv.includes(needle)) { console.error(`GATE: privacy missing GA4 disclosure: ${needle}`); process.exit(1); }
+  }
+  console.log(`ga4: ${GA} on ${gaPages} pages (${gaTools} tool pages), sanitized page_location, privacy disclosed, widget clean`);
+}
