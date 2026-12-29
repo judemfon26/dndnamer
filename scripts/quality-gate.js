@@ -237,3 +237,67 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
   })("dist");
   console.log(`adsense surface: custom domain, ads.txt, legal pages, standard ad code on ${adsPages} pages, ${toolPages} tool pages above floor`);
 }
+
+// ---- race x class batch -----------------------------------------------------
+// Batch ships only where class changes naming logic. Gate: every combo page
+// exists, is indexable, in sitemap-generators, >=600w, FAQ schema present,
+// titles/descriptions unique within the batch, hub lists all combos.
+{
+  const { RACE_CLASS, CLASSES } = await import("../data/race-class.js");
+  const { RACES: RC_RACES } = await import("../lib/generate.js");
+  const genSitemap = fs2.readFileSync("dist/sitemap-generators.xml", "utf8");
+  const titles = new Set(), descs = new Set();
+  for (const e of RACE_CLASS) {
+    const route = `/${e.race.replace(/_/g, "-")}-${e.cls}-name-generator/`;
+    const f = `dist${route}index.html`;
+    if (!RC_RACES[e.race] || !CLASSES[e.cls]) { console.error(`GATE: race-class ${route} unknown race/class`); process.exit(1); }
+    if (!e.angle || e.epithets.length < 6 || !e.surname || !e.table || !e.avoid) {
+      console.error(`GATE: race-class ${route} missing unique guidance fields`); process.exit(1);
+    }
+    if (!fs2.existsSync(f)) { console.error(`GATE: race-class page missing ${route}`); process.exit(1); }
+    const html = fs2.readFileSync(f, "utf8");
+    if (/content="noindex/.test(html)) { console.error(`GATE: race-class ${route} is noindexed`); process.exit(1); }
+    if (!genSitemap.includes(`https://dndnamer.com${route}`)) { console.error(`GATE: race-class ${route} not in sitemap-generators`); process.exit(1); }
+    if (!html.includes('"FAQPage"') || !html.includes('"WebApplication"')) { console.error(`GATE: race-class ${route} missing schema`); process.exit(1); }
+    const w = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+    if (w < 600) { console.error(`GATE: race-class ${route} thin: ${w}w < 600`); process.exit(1); }
+    const t = (html.match(/<title>([^<]+)<\/title>/) || [])[1];
+    const d = (html.match(/name="description" content="([^"]+)"/) || [])[1];
+    if (titles.has(t) || descs.has(d)) { console.error(`GATE: race-class ${route} duplicate title/description in batch`); process.exit(1); }
+    titles.add(t); descs.add(d);
+  }
+  const hub = fs2.readFileSync("dist/race-class-name-generators/index.html", "utf8");
+  for (const e of RACE_CLASS) {
+    const route = `/${e.race.replace(/_/g, "-")}-${e.cls}-name-generator/`;
+    if (!hub.includes(`href="${route}"`)) { console.error(`GATE: race-class hub missing link ${route}`); process.exit(1); }
+  }
+  console.log(`race-class batch: ${RACE_CLASS.length} pages, all >=600w, indexed, in sitemap, unique titles/descriptions, hub complete`);
+}
+
+// ---- Saved Name Bank v1 surface -------------------------------------------
+// The bank is the retention layer: page, nav, share/export wiring and the
+// privacy disclosure for share links must survive every build.
+{
+  const bankPage = "dist/bank/index.html";
+  if (!fs2.existsSync(bankPage)) { console.error("GATE: /bank/ did not build"); process.exit(1); }
+  const bankHtml = fs2.readFileSync(bankPage, "utf8");
+  for (const needle of ["Saved Name Bank", "Session mode", "Export, share and import",
+    'data-bank-action="share-view"', 'data-bank-action="export-json"', 'id="bank-import-file"']) {
+    if (!bankHtml.includes(needle)) { console.error(`GATE: bank page missing ${needle}`); process.exit(1); }
+  }
+  const bundle = fs2.readFileSync("dist/g.js", "utf8");
+  for (const needle of ["bankNormalizeState", "bankEncodeShare", "bankParseImport", "bankInitUI", "DNN_BANK_HOOKS"]) {
+    if (!bundle.includes(needle)) { console.error(`GATE: client bundle missing ${needle}`); process.exit(1); }
+  }
+  const pagesSitemap = fs2.readFileSync("dist/sitemap-pages.xml", "utf8");
+  if (!pagesSitemap.includes("https://dndnamer.com/bank/")) {
+    console.error("GATE: /bank/ missing from sitemap-pages.xml"); process.exit(1);
+  }
+  const home = fs2.readFileSync("dist/index.html", "utf8");
+  if (!home.includes('href="/bank/"')) { console.error("GATE: homepage does not link the Name Bank"); process.exit(1); }
+  const privacy = fs2.readFileSync("dist/privacy/index.html", "utf8");
+  if (!privacy.includes("anyone who has the link can read them")) {
+    console.error("GATE: privacy page missing bank share-link disclosure"); process.exit(1);
+  }
+  console.log("saved name bank: page, bundle, sitemap, nav and privacy disclosure present");
+}
