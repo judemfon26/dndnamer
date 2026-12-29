@@ -170,3 +170,17 @@ footer .updated{margin:.2rem 0 0;font-size:.8rem;opacity:.9}
 .book-banner{border:1px solid var(--acc,#e0651f);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0}
 .example-names{columns:2;column-gap:2rem}
 @media(max-width:640px){.example-names{columns:1}}
+/* Book funnel: reserved height = no CLS; quiet, after-value, dismissible sticky */
+.book-banner{min-height:118px;background:color-mix(in srgb,var(--acc,#e0651f) 7%,transparent)}
+.book-banner p{margin:.35rem 0}
+.book-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.book-buy{display:inline-block;padding:.55rem 1rem;border-radius:999px;background:var(--acc,#e0651f);color:#fff!important;font-weight:800;text-decoration:none}
+.book-buy.secondary{background:transparent;color:inherit!important;border:1px solid currentColor}
+.book-disclosure{font-size:.82rem;opacity:.75}
+.book-sticky{position:fixed;left:.75rem;right:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));z-index:48;display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.55rem .8rem;border-radius:999px;background:var(--card,#fff);border:1px solid var(--acc,#e0651f);box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.9rem}
+.book-sticky[hidden]{display:none}
+.book-sticky a{font-weight:800;white-space:nowrap}
+.book-sticky button{border:0;background:transparent;font-size:1.15rem;line-height:1;cursor:pointer;padding:.2rem .35rem}
+body.has-book-sticky{padding-bottom:76px}
+body.has-book-sticky #fab{bottom:calc(4.6rem + env(safe-area-inset-bottom))}
+@media(min-width:641px){.book-sticky{left:auto;max-width:520px}}
