@@ -123,11 +123,13 @@ function widget(raceKey, gender, seed, letter = null) {
 
 function related(raceKey) {
   const mine = new Set(RACES[raceKey]?.genre || []);
-  const others = Object.entries(RACES).filter(([k]) => k !== raceKey)
+  const ranked = Object.entries(RACES).filter(([k]) => k !== raceKey)
     .sort((a, b) => {
       const ov = ([, R]) => (R.genre || []).filter(g => mine.has(g)).length;
-      return ov(b) - ov(a);
-    }).slice(0, 6);
+      return ov(b) - ov(a) || hash(raceKey + a[0]) - hash(raceKey + b[0]);
+    });
+  const pool = ranked.slice(0, 18), start = pool.length ? hash(raceKey) % pool.length : 0;
+  const others = [...pool.slice(start), ...pool.slice(0, start)].slice(0, 6);
   return `<section class="related"><h2>More name forges</h2><ul class="cards">
   ${others.map(([k, R]) => `<li><a href="/${slug(k)}-name-generator/"><strong>${R.label}</strong><span>${R.seeds.slice(0, 3).join(", ")}</span></a></li>`).join("")}
   </ul></section>`;
@@ -199,21 +201,24 @@ function letterLinks(raceKey) {
   </ul></section>`;
 }
 
+const GENRES = { dnd:"D&D", fantasy:"Fantasy", lotr:"Lord of the Rings", skyrim:"Skyrim", wow:"World of Warcraft", viking:"Viking", historical:"Historical", druid:"Druid", place:"Place" };
 // ---------------------------------------------------------------- race main pages
 for (const [key, R] of Object.entries(RACES)) {
   const s = slug(key);
   const crumbs = [{ href: "/", label: "Home" }, { label: `${R.label} name generator` }];
   write(`/${s}-name-generator`, page({
-    title: SEO20[s+"-name-generator"]?.title || `${R.label} Name Generator — 1000s of ${R.label} Names | ${SITE.name}`,
+    title: SEO20[s+"-name-generator"]?.title || `${R.label} Name Generator — Free ${R.label} Names | ${SITE.name}`,
     desc: R.sep
-      ? `Free ${R.label.toLowerCase()} name generator. Instantly create authentic ${R.label.toLowerCase()} names for D&D campaigns, fantasy worldbuilding and RPG settings — ${R.descNote || "built from real naming conventions"}.`
-      : `Free ${R.label.toLowerCase()} name generator. Instantly create authentic ${R.label.toLowerCase()} names for D&D, fantasy writing and RPG characters. Male, female and gender-neutral.`,
+      ? `Free ${R.label.toLowerCase()} name generator with meanings and conventions. Create ${R.label.toLowerCase()} names like ${R.seeds.slice(0,3).join(", ")} for D&D, RPGs and fantasy worldbuilding. No signup.`
+      : `Free ${R.label.toLowerCase()} name generator with male, female and neutral names like ${R.seeds.slice(0,3).join(", ")}. Built on real ${R.label.toLowerCase()} naming conventions for D&D and fantasy. No signup.`,
     canonical: `/${s}-name-generator/`, ogImage: SEO20[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
     h1: `${R.label} Name Generator`,
     crumbs,
     schema: seoSchema(s, R) || { "@context":"https://schema.org","@type":"WebApplication",
-      name:`${R.label} Name Generator`, applicationCategory:"GameApplication",
-      operatingSystem:"Any", offers:{"@type":"Offer",price:"0",priceCurrency:"USD"} },
+      name:`${R.label} Name Generator`, url:`https://${SITE.domain}/${s}-name-generator/`,
+      image:`https://${SITE.domain}/og/default.jpg`, applicationCategory:"GameApplication",
+      operatingSystem:"Any", browserRequirements:"Requires JavaScript for re-rolls; names are pre-rendered",
+      offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}, isPartOf:{"@id":`https://${SITE.domain}/#website`} },
     body: `<p class="lede">Generate authentic ${R.label.toLowerCase()} names in one click. Every name is built from the tradition's real ${R.sep ? "naming conventions" : "phonetics"} — documented below — not random ${R.sep ? "words" : "letters"}.</p>
 ${widget(key, "neutral", key)}
 ${bookBanner("after_tool")}
@@ -226,7 +231,7 @@ ${exampleTable(key, R)}
 <h3>Canonical examples</h3><p>${R.seeds.join(" · ")}</p></section>
 ${seoBlock(s, R)}
 ${editorialBlock(key, R)}
-<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li></ul></section>
+<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li>${(R.genre||[]).filter(g=>GENRES[g]).map(g=>`<li><a href="/${g}-name-generator/">${GENRES[g]} name generator</a></li>`).join("")}</ul></section>
 ${related(key)}
 ${letterLinks(key)}`
   }));
@@ -285,7 +290,6 @@ const GENRE_SEEDS = {
     human_nordic: ["Ulfric", "Ralof", "Lydia"],
   },
 };
-const GENRES = { dnd:"D&D", fantasy:"Fantasy", lotr:"Lord of the Rings", skyrim:"Skyrim", wow:"World of Warcraft", viking:"Viking", historical:"Historical", druid:"Druid", place:"Place" };
 const PLACE_HUBS = new Set(["place"]); // hubs of establishments/locations, not races
 for (const [gk, glabel] of Object.entries(GENRES)) {
   const members = Object.entries(RACES).filter(([, R]) => (R.genre||[]).includes(gk));
@@ -298,6 +302,7 @@ for (const [gk, glabel] of Object.entries(GENRES)) {
     canonical: `/${gk}-name-generator/`,
     h1: `${glabel} Name Generator`,
     crumbs: [{href:"/",label:"Home"},{label:glabel}],
+    schema: {"@context":"https://schema.org","@type":"ItemList",name:`${glabel} name generators`,numberOfItems:members.length,itemListElement:members.map(([k,R],i)=>({"@type":"ListItem",position:i+1,name:`${R.label} Name Generator`,url:`https://${SITE.domain}/${slug(k)}-name-generator/`}))},
     body: `<p class="lede">${GENRE_INTROS[gk] || `Pick a ${isPlace ? "type" : "race"} to generate ${glabel} names.`}</p>
 ${(gk==="dnd"||gk==="fantasy") ? widget("elf","neutral",gk+"hub") + bookBanner("hub_after_tool") : ""}
 <ul class="cards">${members.map(([k,R])=>{
@@ -327,7 +332,11 @@ for (const a of ARTICLES) {
     h1: a.title,
     crumbs: [{ href: "/", label: "Home" }, { href: "/guides/", label: "Guides" }, { label: a.title.split(":")[0].split("(")[0].trim() }],
     schema: { "@context": "https://schema.org", "@type": "Article", headline: a.title,
-      description: a.desc, author: { "@type": "Organization", name: SITE.name } },
+      description: a.desc, image: `https://${SITE.domain}/og/default.jpg`,
+      mainEntityOfPage: `https://${SITE.domain}/guides/${a.slug}/`, inLanguage: "en",
+      author: { "@type": "Organization", name: SITE.name, url: `https://${SITE.domain}/about/` },
+      publisher: { "@id": `https://${SITE.domain}/#organization` },
+      dateModified: CHANGELOG[0].date },
     body: `<section class="prose">${a.body}</section>
 <section class="related"><h2>More guides</h2><ul class="links">
 ${ARTICLES.filter(x => x.slug !== a.slug).map(x => `<li><a href="/guides/${x.slug}/">${x.title.split(":")[0].split("(")[0].trim()}</a></li>`).join("")}
@@ -424,8 +433,8 @@ ${e.body.split("\n\n").map(par => `<p>${par}</p>`).join("")}
 }));
 
 write("", page({
-  title: `${SITE.name} — Fantasy & RPG Name Generators`,
-  desc: `Free fantasy name generators for D&D, Skyrim, LOTR and more. Elf, dwarf, orc, dragonborn, tiefling names and dozens more — built on real phonetics.`,
+  title: `Fantasy Name Generator — D&D & RPG Names | ${SITE.name}`,
+  desc: `Free fantasy name generator for D&D and RPGs: elf, dwarf, orc, tiefling, dragonborn, tavern and 60+ more generators with meanings, conventions and a save bank. No signup.`,
   canonical: "/", h1: "Fantasy & RPG Name Generators",
   body: `<p class="lede">Free name generators built on the real phonetics of each naming tradition — with the conventions documented, so you can use a generated name or learn the rules and build your own. No signup, no limits.</p>
 <ul class="cards">${Object.entries(RACES).map(([k,R])=>`<li><a href="/${slug(k)}-name-generator/"><strong>${R.label}</strong><span>${R.seeds.slice(0,3).join(", ")}</span></a></li>`).join("")}</ul>
@@ -448,7 +457,7 @@ write("/book", page({mailerLite:true,
   desc: `10,000 fantasy names for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms — 40 chapters with naming rules and QR links to free generators. Now on Amazon in paperback and Kindle ebook.`,
   canonical: "/book/", h1: "10,000 Fantasy Names",
   crumbs: [{href:"/",label:"Home"},{label:"The Book"}],
-  schema: {"@context":"https://schema.org","@type":"Book",name:"10,000 Fantasy Names",author:{"@type":"Organization",name:SITE.name},bookFormat:"https://schema.org/Paperback",numberOfPages:270},
+  schema: {"@context":"https://schema.org","@type":"Book",name:"10,000 Fantasy Names",alternateName:"The Name Generator Book for Tabletop RPG Characters, NPCs, Taverns, Guilds, Cities and Kingdoms",isbn:"9798158679759",inLanguage:"en",author:{"@type":"Organization",name:SITE.name},publisher:{"@id":`https://${SITE.domain}/#organization`},bookFormat:"https://schema.org/Paperback",numberOfPages:270,offers:[{"@type":"Offer",price:"19.99",priceCurrency:"USD",url:`https://www.amazon.com/dp/${SITE.bookAsinPaperback}`},{"@type":"Offer",price:"9.99",priceCurrency:"USD",url:`https://www.amazon.com/dp/${SITE.bookAsinEbook}`}]},
   body: `<p class="lede"><strong>Now on Amazon</strong> — paperback and Kindle ebook. The name generator book for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms.</p>
 <section class="prose"><h2>What is inside</h2>
 <p>Exactly 10,000 counted names across 40 chapters of 250: peoples, callings, cultures, and places and powers. Every chapter carries a naming-rules box, pronunciation and meaning glosses, and a QR code linking back to the matching free generator on this site, so the book and the tools work as one system at the table.</p>
@@ -485,9 +494,9 @@ ${bookBanner("downloads_page")}
 
 
 // ---------------------------------------------------------------- monetization wave3
-write("/advertise", page({mailerLite:true,title:`Advertise on DnD Namer | ${SITE.name}`,desc:`Reach tabletop players, game masters and fantasy writers on DnD Namer. Sponsorships, resource listings and partnerships.`,canonical:"/advertise/",h1:"Advertise on DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Advertise"}],body:`<p class="lede">DnD Namer reaches tabletop players, game masters and fantasy writers at the exact moment they are building characters and worlds.</p><section class="prose"><h2>Options</h2><p>Site sponsorship, clearly labelled resource listings, newsletter sponsorship once email launches, and product partnerships for dice, books, VTT tools, maps and campaign software. Ads never interrupt the generator output and sponsored material is always labelled.</p><h2>Audience fit</h2><p>Visitors arrive from search and Pinterest looking for elf, tiefling, dragon, tavern and NPC names, then use DM tools and free printables. If your product helps a table play better, it belongs here.</p><h2>Contact</h2><p>Email <strong>${SITE.advertiseEmail}</strong> with your product, target page and budget range. We reply with current traffic, placements and rates. No paid links that pass ranking credit, no undisclosed sponsorships.</p>${emailCapture}</section>`}));
-write("/support", page({mailerLite:true,title:`Support DnD Namer | ${SITE.name}`,desc:`Keep DnD Namer free: buy the book, share a generator, or leave a voluntary tip when tip links open.`,canonical:"/support/",h1:"Support DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Support"}],body:`<p class="lede">The generators stay free, with no signup. Support keeps new races, guides and DM tools shipping.</p><section class="prose"><h2>Best ways to help</h2><p>Buy <a href="/book/">10,000 Fantasy Names</a> on Amazon, share a generator with your table, embed the <a href="/embed/">free widget</a> on your campaign site, or download the <a href="/downloads/">free printables</a> and tell another GM.</p>${SITE.tipUrl?`<p><a class="book-buy" href="${SITE.tipUrl}" rel="nofollow noopener" target="_blank" onclick="dnnTrack('tip_click',{placement:'support_page'})">Leave a voluntary tip</a></p><p>Tips are voluntary, do not buy rankings, names or editorial coverage, and are processed by the payment provider.</p>`:`<p>Voluntary tip links open soon. Until then, the book and a share are the support that matters most.</p>`}${emailCapture}</section>`}));
-write("/gear", page({mailerLite:true,title:`Tabletop Gear We Recommend | ${SITE.name}`,desc:`Dice, notebooks, screens and tabletop essentials for game masters, with clear affiliate disclosure.`,canonical:"/gear/",h1:"Tabletop Gear",crumbs:[{href:"/",label:"Home"},{label:"Gear"}],body:`<p class="lede">Essentials for the table that names built: dice you can read, notebooks that survive campaigns, and screens that hide your NPC list.</p><section class="prose"><h2>Affiliate disclosure</h2><p>When affiliate links are active on this page, DnD Namer may earn a commission if you buy through them, at no extra cost to you. Recommendations are chosen for table use first; commission never buys a placement. Prices and availability are set by the retailer.</p>${SITE.affiliateGear.length?`<ul class="cards">${SITE.affiliateGear.map(g=>`<li><a href="${g.url}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('affiliate_click',{placement:'gear_page',product_slug:'${g.name}'})"><strong>${g.name}</strong><span>${g.blurb} · ${g.retailer}</span></a></li>`).join("")}</ul>`:`<p>Curated gear links open after affiliate approval. Until then, start with the free <a href="/downloads/">printables</a>, the <a href="/tools/">DM tools</a> and the <a href="/book/">book</a> — no affiliate links are active here yet.</p>`}<h2>What earns a place here</h2><p>Readable dice, lay-flat campaign notebooks, a GM screen with pockets, dry-erase initiative trackers, and storage that keeps minis alive between sessions. If it does not survive a real campaign, it does not get listed.</p>${emailCapture}</section>`}));
+write("/advertise", page({mailerLite:true,title:`Advertise on DnD Namer | ${SITE.name}`,desc:`Reach tabletop players, game masters and fantasy writers on DnD Namer. Sponsorships, resource listings and partnerships.`,canonical:"/advertise/",h1:"Advertise on DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Advertise"}],body:`<p class="lede">DnD Namer reaches tabletop players, game masters and fantasy writers at the exact moment they are building characters and worlds.</p><section class="prose"><h2>Options</h2><p>Site sponsorship, clearly labelled resource listings, newsletter sponsorship once email launches, and product partnerships for dice, books, VTT tools, maps and campaign software. Ads never interrupt the generator output and sponsored material is always labelled.</p><h2>Audience fit</h2><p>Visitors arrive from search and Pinterest looking for elf, tiefling, dragon, tavern and NPC names, then use DM tools and free printables. If your product helps a table play better, it belongs here.</p><h2>What works here</h2><p>Useful placements sit beside tools, guides and downloads where readers are already planning a session: a dice set beside the loot generator, a campaign notebook beside the NPC tracker, a map pack beside the town generator. We will not place advertising inside generated name lists, imitate download buttons, or sell undisclosed editorial mentions. Rates stay simple while traffic grows, and founding sponsors keep their agreed placement for the term booked.</p><h2>Contact</h2><p>Email <strong>${SITE.advertiseEmail}</strong> with your product, target page and budget range. We reply with current traffic, placements and rates. No paid links that pass ranking credit, no undisclosed sponsorships.</p>${emailCapture}</section>`}));
+write("/support", page({mailerLite:true,title:`Support DnD Namer | ${SITE.name}`,desc:`Keep DnD Namer free: buy the book, share a generator, or leave a voluntary tip when tip links open.`,canonical:"/support/",h1:"Support DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Support"}],body:`<p class="lede">The generators stay free, with no signup. Support keeps new races, guides and DM tools shipping.</p><section class="prose"><h2>Best ways to help</h2><p>Buy <a href="/book/">10,000 Fantasy Names</a> on Amazon, share a generator with your table, embed the <a href="/embed/">free widget</a> on your campaign site, or download the <a href="/downloads/">free printables</a> and tell another GM.</p>${SITE.tipUrl?`<p><a class="book-buy" href="${SITE.tipUrl}" rel="nofollow noopener" target="_blank" onclick="dnnTrack('tip_click',{placement:'support_page'})">Leave a voluntary tip</a></p><p>Tips are voluntary, do not buy rankings, names or editorial coverage, and are processed by the payment provider.</p>`:`<p>Voluntary tip links open soon. Until then, the book and a share are the support that matters most. Sharing one generator with a game master who names twelve NPCs a week does more than a like ever will: it puts the tool into a real session, where saved names, printables and guides keep helping long after the first click. Embedding a generator on a campaign blog, linking a guide from a forum answer, or printing the free NPC pack for a new game master all count as support, and none of them costs anything at all, ever, for anyone who plays tabletop games.</p>`}${emailCapture}</section>`}));
+write("/gear", page({mailerLite:true,title:`Tabletop Gear We Recommend | ${SITE.name}`,desc:`Dice, notebooks, screens and tabletop essentials for game masters, with clear affiliate disclosure.`,canonical:"/gear/",h1:"Tabletop Gear",crumbs:[{href:"/",label:"Home"},{label:"Gear"}],body:`<p class="lede">Essentials for the table that names built: dice you can read, notebooks that survive campaigns, and screens that hide your NPC list.</p><section class="prose"><h2>Affiliate disclosure</h2><p>When affiliate links are active on this page, DnD Namer may earn a commission if you buy through them, at no extra cost to you. Recommendations are chosen for table use first; commission never buys a placement. Prices and availability are set by the retailer.</p>${SITE.affiliateGear.length?`<ul class="cards">${SITE.affiliateGear.map(g=>`<li><a href="${g.url}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('affiliate_click',{placement:'gear_page',product_slug:'${g.name}'})"><strong>${g.name}</strong><span>${g.blurb} · ${g.retailer}</span></a></li>`).join("")}</ul>`:`<p>Curated gear links open after affiliate approval. Until then, start with the free <a href="/downloads/">printables</a>, the <a href="/tools/">DM tools</a> and the <a href="/book/">book</a> — no affiliate links are active here yet.</p>`}<h2>Choosing for a real table</h2><p>Start with the failures that ruin sessions: dice nobody can read in low light, a notebook that will not lie flat behind the screen, loose NPC cards with nowhere to live. Fix those three and most tables need little else. Everything beyond that is comfort, not necessity, and the free generators and printables on this site remain the core kit.</p><h2>What earns a place here</h2><p>Readable dice, lay-flat campaign notebooks, a GM screen with pockets, dry-erase initiative trackers, and storage that keeps minis alive between sessions. If it does not survive a real campaign, it does not get listed.</p>${emailCapture}</section>`}));
 
 // ---------------------------------------------------------------- methodology (E-E-A-T)
 write("/methodology", page({
@@ -527,11 +536,11 @@ write("/embed/widget", page({
 }), { indexable: false });
 
 // ------------------------------------------------------------- sitemap + robots
-const lastmod = new Date().toISOString().slice(0,10);
+const lastmod = CHANGELOG[0].date;
 const segments = {
   generators: urls.filter(u => u.includes("-name-generator/") || u.includes("-names-starting-with-")),
   guides: urls.filter(u => u.startsWith("/guides/")),
-  tools: urls.filter(u => u.startsWith("/tools/") || u.startsWith("/downloads/") || u.startsWith("/book/") || u.startsWith("/embed/")),
+  tools: ["/tools/","/tools/npc.html","/tools/tavern.html","/tools/loot.html","/tools/quest.html","/tools/town.html", ...urls.filter(u => u.startsWith("/downloads/") || u.startsWith("/book/") || u.startsWith("/embed/"))],
   pages: urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/")),
 };
 const segNames = Object.entries(segments).filter(([,v])=>v.length).map(([name,list])=>{
