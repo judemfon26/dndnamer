@@ -3,6 +3,11 @@
 // the phonotactic table that actually ships.
 export const CHANGELOG = [
   {
+    date: "2026-12-29",
+    title: "Giant, necromancer, bard, paladin, ranger, witch, Chinese, Indian and satyr generators",
+    body: `Nine more traditions join the set, each with its own phonotactic table and editorial. Giant names follow the Norse jotnar register; necromancer, bard, paladin, ranger and witch cover the class-flavoured searches players actually make; Chinese and Indian generators add meaningful-element naming beyond the European defaults; satyr names bring the Dionysian revel register. The DM tools also gained canonical tags, structured data and sitemap entries so NPC, tavern, loot, quest and town generators are discoverable as first-class pages.`,
+  },
+  {
     date: "2026-11-24",
     title: "Persian, Mongol and Knight generators",
     body: `Three more traditions join the set. Persian names pair openings like <em>Shah-</em>, <em>Dar-</em> and <em>Rox-</em> with masculine endings such as <em>-shid</em>, <em>-yar</em> and <em>-zad</em>, or feminine ones such as <em>-bano</em>, <em>-dokht</em> and <em>-gol</em>. Mongol names use steppe openings like <em>Tem-</em> and <em>Bat-</em>, closing on <em>-tai</em>, <em>-khan</em> and <em>-bold</em> for men and <em>-ujin</em>, <em>-tuya</em> and <em>-naran</em> for women. The Knight generator follows the Arthurian blend of Welsh openings and French romance endings: <em>-celot</em>, <em>-ivere</em> and <em>-hault</em> for knights, <em>-ette</em>, <em>-iene</em> and <em>-ide</em> for ladies.`,
