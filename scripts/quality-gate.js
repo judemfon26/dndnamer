@@ -413,16 +413,18 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
 
 // Data report page + downloadable datasets.
 {
+  const stats = JSON.parse(fs2.readFileSync("dist/data-report/stats.json", "utf8"));
   const report = fs2.readFileSync("dist/data-report/index.html", "utf8");
-  for (const needle of ["26,237", "42.2%", "35.6%", "/data-report/stats.csv", "/data-report/stats.json", '"@type":"Dataset"', '"@type":"Article"']) {
+  const totalFmt = stats.totals.namesAnalysed.toLocaleString("en-US");
+  for (const needle of [totalFmt, "42.2%", "35.6%", "/data-report/stats.csv", "/data-report/stats.json", '"@type":"Dataset"', '"@type":"Article"']) {
     if (!report.includes(needle)) { console.error(`GATE: data report page missing ${needle}`); process.exit(1); }
   }
-  const stats = JSON.parse(fs2.readFileSync("dist/data-report/stats.json", "utf8"));
-  if (stats.generators !== 71 || stats.totals.namesAnalysed !== 26237 || stats.rows.length !== 71) {
+  if (stats.generators !== Object.keys(ALL_RACES).length || stats.rows.length !== stats.generators
+      || stats.totals.namesAnalysed !== stats.rows.reduce((a, r) => a + r.sample, 0)) {
     console.error("GATE: data report stats.json totals wrong"); process.exit(1);
   }
   const csvLines = fs2.readFileSync("dist/data-report/stats.csv", "utf8").trim().split("\n");
-  if (csvLines.length !== 72 || !csvLines[0].startsWith("generator,label,")) {
+  if (csvLines.length !== stats.generators + 1 || !csvLines[0].startsWith("generator,label,")) {
     console.error("GATE: data report stats.csv shape wrong"); process.exit(1);
   }
   const pagesSitemap2 = fs2.readFileSync("dist/sitemap-pages.xml", "utf8");
@@ -462,4 +464,32 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
     if (!priv.includes(needle)) { console.error(`GATE: privacy missing GA4 disclosure: ${needle}`); process.exit(1); }
   }
   console.log(`ga4: ${GA} on ${gaPages} pages (${gaTools} tool pages), sanitized page_location, privacy disclosed, widget clean`);
+}
+
+// SEO batch 2 place generators + premium waitlist.
+{
+  const batch2 = ["village","dungeon","castle","forest","mountain","island","temple","river"];
+  const genSitemap = fs2.readFileSync("dist/sitemap-generators.xml", "utf8");
+  const placeHub = fs2.readFileSync("dist/place-name-generator/index.html", "utf8");
+  for (const k of batch2) {
+    const html = fs2.readFileSync(`dist/${k}-name-generator/index.html`, "utf8");
+    if (/content="noindex/.test(html)) { console.error(`GATE: /${k}-name-generator/ is noindexed`); process.exit(1); }
+    if (!genSitemap.includes(`https://dndnamer.com/${k}-name-generator/`)) { console.error(`GATE: /${k}-name-generator/ missing from sitemap-generators.xml`); process.exit(1); }
+    if (!placeHub.includes(`href="/${k}-name-generator/"`)) { console.error(`GATE: place hub does not link ${k}`); process.exit(1); }
+    const words = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+    if (words < 600) { console.error(`GATE: /${k}-name-generator/ thin: ${words}w < 600`); process.exit(1); }
+    if (!fs2.existsSync(`dist/api/v1/names/${k}.json`)) { console.error(`GATE: api pool missing for ${k}`); process.exit(1); }
+  }
+  const premium = fs2.readFileSync("dist/premium/index.html", "utf8");
+  if (/content="noindex/.test(premium)) { console.error("GATE: /premium/ is noindexed"); process.exit(1); }
+  for (const needle of ["Join the Premium waitlist", "charges nothing", "generators stay free", 'data-form="jRaYWU"', "express consent", "double opt-in", 'href="/bank/"']) {
+    if (!premium.includes(needle)) { console.error(`GATE: /premium/ missing ${needle}`); process.exit(1); }
+  }
+  const pWords = premium.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+  if (pWords < 450) { console.error(`GATE: /premium/ thin: ${pWords}w < 450`); process.exit(1); }
+  const pagesSitemap3 = fs2.readFileSync("dist/sitemap-pages.xml", "utf8");
+  if (!pagesSitemap3.includes("https://dndnamer.com/premium/")) { console.error("GATE: /premium/ missing from sitemap-pages.xml"); process.exit(1); }
+  const home3 = fs2.readFileSync("dist/index.html", "utf8");
+  if (!home3.includes('href="/premium/"')) { console.error("GATE: homepage does not link premium waitlist"); process.exit(1); }
+  console.log(`seo batch2 places: ${batch2.length} generators indexable, in sitemap + place hub + api; premium waitlist ${pWords}w, form + consent present, in sitemap`);
 }
