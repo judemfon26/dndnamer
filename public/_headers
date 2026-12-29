@@ -1,0 +1,16 @@
+# Cloudflare Pages headers for DnD Namer API v1 + Embed v2.
+# GitHub Pages ignores this file; verify CORS/framing after deploy either way.
+
+/api/v1/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  X-Content-Type-Options: nosniff
+
+/embed.js
+  Cache-Control: public, max-age=3600
+  X-Content-Type-Options: nosniff
+
+/embed/widget/*
+  Content-Security-Policy: frame-ancestors *
+  Cache-Control: public, max-age=3600
+  X-Content-Type-Options: nosniff
