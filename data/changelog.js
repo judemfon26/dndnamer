@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-29",
+    title: "Google Analytics 4 measurement",
+    body: `The site now measures traffic with Google Analytics 4 so we can see which generators, guides and tools people actually use and whether the book and printables are being found. The privacy policy describes exactly what is collected and how to opt out. Names you generate or save, collections, notes, tags and email addresses are not sent to Analytics, and bank share-link contents are stripped from the page address before any analytics hit. The embed widget remains analytics-free.`,
+  },
+  {
+    date: "2026-12-29",
     title: "The Sound of Fantasy Names data report",
     body: `We measured 26,237 generated names across all 71 traditions and published the results at <a href="/data-report/">The Sound of Fantasy Names</a>: average length and syllables, vowel share, first-letter diversity and signature endings for every generator, with the full dataset free to download as CSV and JSON under CC BY 4.0. Headlines: the average fantasy name is 7.7 letters and 2.7 syllables, elf names are 42.2% vowels against 35.6% for orc names, and 63% of angel names end in -el. The report is computed at build time from the same engine the generators ship, so the page and the datasets cannot drift apart.`,
   },
