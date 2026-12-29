@@ -410,3 +410,26 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
   if (!landing.includes("https://dndnamer.com/foundry/module.json")) { console.error("GATE: /foundry/ landing missing manifest URL"); process.exit(1); }
   console.log(`foundry module: manifest v${man.version}, zip ${zip.length} bytes, landing present`);
 }
+
+// Data report page + downloadable datasets.
+{
+  const report = fs2.readFileSync("dist/data-report/index.html", "utf8");
+  for (const needle of ["26,237", "42.2%", "35.6%", "/data-report/stats.csv", "/data-report/stats.json", '"@type":"Dataset"', '"@type":"Article"']) {
+    if (!report.includes(needle)) { console.error(`GATE: data report page missing ${needle}`); process.exit(1); }
+  }
+  const stats = JSON.parse(fs2.readFileSync("dist/data-report/stats.json", "utf8"));
+  if (stats.generators !== 71 || stats.totals.namesAnalysed !== 26237 || stats.rows.length !== 71) {
+    console.error("GATE: data report stats.json totals wrong"); process.exit(1);
+  }
+  const csvLines = fs2.readFileSync("dist/data-report/stats.csv", "utf8").trim().split("\n");
+  if (csvLines.length !== 72 || !csvLines[0].startsWith("generator,label,")) {
+    console.error("GATE: data report stats.csv shape wrong"); process.exit(1);
+  }
+  const pagesSitemap2 = fs2.readFileSync("dist/sitemap-pages.xml", "utf8");
+  if (!pagesSitemap2.includes("https://dndnamer.com/data-report/")) {
+    console.error("GATE: /data-report/ missing from sitemap-pages.xml"); process.exit(1);
+  }
+  const home2 = fs2.readFileSync("dist/index.html", "utf8");
+  if (!home2.includes('href="/data-report/"')) { console.error("GATE: homepage does not link the data report"); process.exit(1); }
+  console.log(`data report: page + stats.csv/json (${stats.totals.namesAnalysed} names, ${stats.generators} traditions) in sitemap, homepage linked`);
+}
