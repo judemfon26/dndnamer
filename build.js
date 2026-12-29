@@ -12,6 +12,7 @@ import { EDITORIAL } from "./data/editorial.js";
 import { GENRE_INTROS, ARTICLES } from "./data/articles.js";
 import { CHANGELOG } from "./data/changelog.js";
 import { SEO20 } from "./data/seo20.js";
+import { CLASSES, RACE_CLASS } from "./data/race-class.js";
 
 function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 
@@ -122,7 +123,7 @@ function widget(raceKey, gender, seed, letter = null) {
     ? generateSet(raceKey, gender, seed, 400).filter(n => n[0].toLowerCase() === letter).slice(0, LETTER_PAGE_NAMES)
     : generateSet(raceKey, gender, seed, 24);
   const R=RACES[raceKey]; const raceData=JSON.stringify({[raceKey]:{onset:R.onset,mid:R.mid,coda:R.coda,syl:R.syl,gendered:!!R.gendered,female:R.female||[],male:R.male||[],...(R.sep?{sep:R.sep}:{}),...(R.fuse?{fuse:true}:{})}});
-  return `<script>window.DNN_RACES=Object.assign(window.DNN_RACES||{},${raceData});</script><section class="gen card" data-race="${raceKey}" data-gender="${gender}"${letter ? ` data-letter="${letter}"` : ""}>
+  return `<script>window.DNN_RACES=Object.assign(window.DNN_RACES||{},${raceData});</script><section class="gen card" data-race="${raceKey}" data-label="${R.label}" data-gender="${gender}"${letter ? ` data-letter="${letter}"` : ""}>
   <div class="controls">
     <button class="reroll" type="button"><span class="die">\ud83c\udfb2</span> Generate new names</button>
     <label class="count-wrap">Count
@@ -130,7 +131,7 @@ function widget(raceKey, gender, seed, letter = null) {
     </label>
   </div>
   <ul class="names">${names.map(n => `<li>${n}</li>`).join("")}</ul>
-  <p class="hint">Tap a name to copy \u00b7 tap \u2606 to save \u00b7 <span class="forged"><span class="forged-n">0</span> names forged</span></p>
+  <p class="hint">Tap a name to copy \u00b7 tap \u2606 to save to your <a href="/bank/">Name Bank</a> \u00b7 <span class="forged"><span class="forged-n">0</span> names forged</span></p>
 </section>`;
 }
 
@@ -215,6 +216,13 @@ function letterLinks(raceKey) {
 }
 
 const GENRES = { dnd:"D&D", fantasy:"Fantasy", lotr:"Lord of the Rings", skyrim:"Skyrim", wow:"World of Warcraft", viking:"Viking", historical:"Historical", druid:"Druid", place:"Place" };
+
+// Race x class batch: only combos where the class changes the naming logic
+// (epithet/title/deed-name/alias layer) — see data/race-class.js quality rule.
+const rcSlug = e => `${slug(e.race)}-${e.cls}-name-generator`;
+const rcLabel = e => `${RACES[e.race].label} ${CLASSES[e.cls].label}`;
+const raceClassLinks = raceKey => RACE_CLASS.filter(e => e.race === raceKey)
+  .map(e => `<li><a href="/${rcSlug(e)}/">${rcLabel(e)} names</a></li>`).join("");
 // ---------------------------------------------------------------- race main pages
 for (const [key, R] of Object.entries(RACES)) {
   const s = slug(key);
@@ -244,7 +252,7 @@ ${exampleTable(key, R)}
 <h3>Canonical examples</h3><p>${R.seeds.join(" · ")}</p></section>
 ${seoBlock(s, R)}
 ${editorialBlock(key, R)}
-<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li>${(R.genre||[]).filter(g=>GENRES[g]).map(g=>`<li><a href="/${g}-name-generator/">${GENRES[g]} name generator</a></li>`).join("")}</ul></section>
+<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/bank/">Saved Name Bank</a></li><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li>${raceClassLinks(key)}${(R.genre||[]).filter(g=>GENRES[g]).map(g=>`<li><a href="/${g}-name-generator/">${GENRES[g]} name generator</a></li>`).join("")}</ul></section>
 ${related(key)}
 ${letterLinks(key)}`
   }));
@@ -292,6 +300,93 @@ ${letterLinks(key)}`
     }), { indexable: pool.length >= 18 });
   }
 }
+
+// ---------------------------------------------------------------- race x class
+// Batch 1 of 20. Each page: tool above the fold (race phonetics), the class
+// naming layer (epithets/titles), 24 worked full names, anatomy, table use,
+// FAQ + schema, sibling cluster links. Sitemap: routes match -name-generator/
+// so they land in sitemap-generators.xml automatically.
+for (const e of RACE_CLASS) {
+  const R = RACES[e.race], C = CLASSES[e.cls], label = rcLabel(e), s = rcSlug(e);
+  const raceSlug = slug(e.race);
+  const given = generateSet(e.race, "neutral", s + "examples", 24);
+  const full = given.map((n, i) => `${n} ${e.epithets[i % e.epithets.length]}`);
+  const siblings = RACE_CLASS.filter(x => x !== e && (x.race === e.race || x.cls === e.cls));
+  const faq = [
+    [`How is ${art(R.label)} ${label.toLowerCase()} name built`,
+     `${e.angle.split(". ")[0]}. Generate a given name with the tool above, then add one epithet from the list on this page — ${e.epithets.slice(0, 3).join(", ")} are the register to aim for.`],
+    [`Does a ${label.toLowerCase()} use a family name`,
+     e.surname],
+    [`How should the full name be used in play`,
+     `${C.titleUse} ${e.table}`],
+  ];
+  write(`/${s}`, page({
+    title: `${label} Name Generator — Names, Epithets and Titles | ${SITE.name}`,
+    desc: `Free ${label.toLowerCase()} name generator with epithets like ${e.epithets[0]} and ${e.epithets[1]}. ${R.label} phonetics plus ${C.label.toLowerCase()} naming conventions for tabletop RPGs. No signup.`,
+    canonical: `/${s}/`,
+    h1: `${label} Name Generator`,
+    crumbs: [{ href: "/", label: "Home" }, { href: "/race-class-name-generators/", label: "Race and class" }, { label }],
+    schema: { "@context": "https://schema.org", "@graph": [
+      { "@type": "WebApplication", name: `${label} Name Generator`, url: `https://${SITE.domain}/${s}/`,
+        image: `https://${SITE.domain}/og/default.jpg`, applicationCategory: "GameApplication",
+        operatingSystem: "Any", browserRequirements: "Requires JavaScript for re-rolls; names are pre-rendered",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, isPartOf: { "@id": `https://${SITE.domain}/#website` } },
+      { "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q + "?", acceptedAnswer: { "@type": "Answer", text: a } })) } ] },
+    body: `<p class="lede">${e.angle}</p>
+${widget(e.race, "neutral", s)}
+${bookBanner("after_tool")}
+<section class="prose"><h2>How the ${C.label.toLowerCase()} layer changes a ${R.label.toLowerCase()} name</h2>
+<p>${C.logic}</p>
+<p>${e.surname}</p>
+<h2>${label} epithets and titles</h2>
+<p>Pair one of these with a generated given name. Each one is written for this combination specifically — the same epithet on a different people would say something different, which is why this page exists instead of a generic title list.</p>
+<ul>${e.epithets.map(x => `<li><strong>${x}</strong></li>`).join("")}</ul>
+<p>${C.titleUse}</p>
+<h2>24 worked ${label.toLowerCase()} names</h2>
+<ol class="example-names">${full.map(n => `<li><strong>${n}</strong></li>`).join("")}</ol>
+<p>Read the list aloud and star the three you can say without stumbling. A name that survives being called across a noisy table will survive the campaign; a name you have to spell every session will quietly become a nickname, so choose the version you actually want to hear.</p>
+${anatomy(e.race, R)}
+<h2>At the table</h2>
+<p>${e.table}</p>
+<p>${e.avoid}</p>
+<h2>${label} name FAQ</h2>
+${faq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("")}
+</section>
+<section class="related"><h2>Keep building</h2><ul class="links">
+<li><a href="/${raceSlug}-name-generator/">${R.label} Name Generator</a></li>
+${RACES[e.cls] ? `<li><a href="/${e.cls}-name-generator/">${C.label} Name Generator</a></li>` : ""}
+<li><a href="/race-class-name-generators/">All race and class generators</a></li>
+<li><a href="/guides/">Naming guides</a></li>
+<li><a href="/tools/">DM tools</a></li>
+<li><a href="/book/">10,000 Fantasy Names book</a></li>
+${siblings.map(x => `<li><a href="/${rcSlug(x)}/">${rcLabel(x)} names</a></li>`).join("")}
+</ul></section>
+${related(e.race)}`
+  }));
+}
+write("/race-class-name-generators", page({
+  title: `Race and Class Name Generators — Elf Ranger, Dwarf Paladin and More | ${SITE.name}`,
+  desc: `Name generators for specific race and class combinations: elf ranger, dwarf paladin, tiefling warlock, halfling rogue and 16 more, each with epithets and conventions. No signup.`,
+  canonical: "/race-class-name-generators/", h1: "Race and Class Name Generators",
+  crumbs: [{ href: "/", label: "Home" }, { label: "Race and class" }],
+  schema: { "@context": "https://schema.org", "@type": "ItemList", name: "Race and class name generators",
+    numberOfItems: RACE_CLASS.length,
+    itemListElement: RACE_CLASS.map((e, i) => ({ "@type": "ListItem", position: i + 1, name: `${rcLabel(e)} Name Generator`, url: `https://${SITE.domain}/${rcSlug(e)}/` })) },
+  body: `<p class="lede">A class changes a name. A ranger is renamed by terrain, a paladin by an oath, a rogue by an alias, a barbarian by a deed. These twenty generators pair a people's phonetics with the naming layer their class actually adds — epithets, titles, deed-names and stage names written for each combination.</p>
+<ul class="cards">${RACE_CLASS.map(e => `<li><a href="/${rcSlug(e)}/"><strong>${rcLabel(e)}</strong><span>${e.epithets.slice(0, 2).join(", ")}</span></a></li>`).join("")}</ul>
+<section class="prose"><h2>How these pages are built</h2>
+<p>Each combination ships only where the class genuinely changes how the name is constructed. An elf ranger and an elf wizard share elven phonetics, but the ranger's second element maps terrain while the wizard's cites a tower or archive — different naming logic, different page. Combinations where the class would add nothing but a longer title are deliberately not published, because twenty honest pages serve players better than two hundred thin ones.</p>
+<p>Every page carries the generator above the fold, the epithet and title list written for that combination, twenty-four worked full names, the anatomy of the people's naming tradition, guidance for using the full name in play, and answers to the questions players actually ask about that pairing. Generate a given name, add one epithet, say it aloud once, and star the version you want to hear across the table for the next year of sessions.</p>
+<h2>Choosing a combination</h2>
+<p>Start from the character, not the list. If the class is the loudest thing about them — the oath, the pact, the deed, the alias — the combination page is the right tool. If the people and culture matter more, start from the race generator and add an epithet later, the way the character themselves would earn one. Either route ends at the same place: a name with a given element from the tradition and a second element that records what the character has done, sworn, stolen or survived.</p></section>
+<section class="related"><h2>More forges</h2><ul class="links">
+<li><a href="/dnd-name-generator/">All races</a></li>
+<li><a href="/guides/">Naming guides</a></li>
+<li><a href="/tools/">DM tools</a></li>
+<li><a href="/downloads/">Free printable packs</a></li>
+<li><a href="/book/">10,000 Fantasy Names book</a></li>
+</ul></section>`
+}));
 
 // --------------------------------------------------------------------- genre hubs
 // Per-genre example overrides so a hub's cards speak that fandom's register.
@@ -395,7 +490,7 @@ const LEGAL = {
 <p>This is a small independent project rather than a company, so replies come from one person and usually land within a day or two. Bug reports and wrong-sounding names get priority because they make the tool better for everyone; requests for new races go into a queue that's worked through in the order it arrives, with the most-requested traditions jumping ahead.</p>`],
   privacy: ["Privacy Policy", `<p>This policy covers what ${SITE.name} does — and deliberately doesn't do — with information when you use the site.</p>
 <h2>What stays on your device</h2>
-<p>Names you generate, and names you star, are stored only in your browser's local storage. They are never transmitted to us, never linked to you, and disappear if you clear your browser data. There are no accounts. Our email signup form is provided by MailerLite. When you submit it, MailerLite collects your email address and related signup records on our behalf so we can send the free name pack and occasional DnD Namer updates you expressly consented to receive. Signup uses double opt-in: you must confirm from your inbox before regular messages begin. Every commercial message identifies DnD Namer and includes an unsubscribe link. We use the list only for DnD Namer messages, do not sell email addresses, and retain consent and unsubscribe records as required for Canadian anti-spam compliance. MailerLite processes and stores subscriber data under its own privacy and security terms.</p>
+<p>Names you generate, and names you star into the Saved Name Bank — including collections, notes, tags and used markers — are stored only in your browser's local storage. They are not transmitted to us, never linked to you, and disappear if you clear your browser data, which is why the bank offers CSV, Markdown and JSON export as your backup. There are no accounts. If you create a bank share link, the selected names, collections, notes and tags are encoded inside that link itself: anyone who has the link can read them, and opening it may leave the URL in browser history and standard hosting logs, so treat share links like documents rather than secrets. Our email signup form is provided by MailerLite. When you submit it, MailerLite collects your email address and related signup records on our behalf so we can send the free name pack and occasional DnD Namer updates you expressly consented to receive. Signup uses double opt-in: you must confirm from your inbox before regular messages begin. Every commercial message identifies DnD Namer and includes an unsubscribe link. We use the list only for DnD Namer messages, do not sell email addresses, and retain consent and unsubscribe records as required for Canadian anti-spam compliance. MailerLite processes and stores subscriber data under its own privacy and security terms.</p>
 <h2>Cookies and advertising</h2>
 <p>This site is supported by advertising. Google, as a third-party vendor, uses cookies to serve ads on this site; Google's advertising cookies enable it and its partners to serve ads based on your visit to this site and other sites on the internet. You may opt out of personalised advertising by visiting <a href="https://www.google.com/settings/ads" rel="nofollow">Google Ads Settings</a>, or opt out of a range of third-party vendor cookies at <a href="https://www.aboutads.info" rel="nofollow">aboutads.info</a>.</p>
 <h2>Analytics</h2>
@@ -462,8 +557,10 @@ write("", page({
 <p>Every fantasy race you can name has a naming tradition behind it, usually with a traceable source: elf names descend from Tolkien's constructed languages, dwarf names from the Old Norse catalogue that gave us Thorin and Balin, orc names from a language deliberately engineered to sound harsh, tabaxi names from Mesoamerican-style image-naming. Each generator on this site is built from its tradition's actual phonetic rules — the openings, syllable counts and endings that make an elvish name read elvish — and each page documents those rules alongside the tool.</p>
 <h2>Built for players, GMs and writers</h2>
 <p>Tap any generated name to copy it, star the ones worth keeping (they persist in your browser — your private name bank for the next session), and use the letter pages when you need a name starting with a specific sound. Game masters naming a dozen NPCs before Thursday and novelists naming a culture's worth of characters both get the same thing: names that sound like they belong together, because they follow the same rules.</p></section>
-<section class="related"><h2>DM tools, book and free downloads</h2><ul class="links">
+<section class="related"><h2>Name Bank, DM tools, book and free downloads</h2><ul class="links">
+<li><a href="/bank/">Saved Name Bank — collections, notes, export and share</a></li>
 <li><a href="/tools/">NPC, tavern, loot, quest and town generators</a></li>
+<li><a href="/race-class-name-generators/">Race and class name generators</a></li>
 <li><a href="/book/">10,000 Fantasy Names — the book, now on Amazon</a></li>
 <li><a href="/downloads/">Free printable name packs (PDF)</a></li></ul></section>
 <section class="related"><h2>Naming guides</h2><ul class="links">${ARTICLES.map(a=>`<li><a href="/guides/${a.slug}/">${a.title.split(":")[0].split("(")[0].trim()}</a></li>`).join("")}</ul></section>`
@@ -516,6 +613,101 @@ ${bookBanner("downloads_page")}
 write("/advertise", page({mailerLite:true,title:`Advertise on DnD Namer | ${SITE.name}`,desc:`Reach tabletop players, game masters and fantasy writers on DnD Namer. Sponsorships, resource listings and partnerships.`,canonical:"/advertise/",h1:"Advertise on DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Advertise"}],body:`<p class="lede">DnD Namer reaches tabletop players, game masters and fantasy writers at the exact moment they are building characters and worlds.</p><section class="prose"><h2>Options</h2><p>Site sponsorship, clearly labelled resource listings, newsletter sponsorship, and product partnerships for dice, books, VTT tools, maps and campaign software. Ads never interrupt the generator output and sponsored material is always labelled.</p><h2>Audience fit</h2><p>Visitors arrive from search and Pinterest looking for elf, tiefling, dragon, tavern and NPC names, then use DM tools and free printables. If your product helps a table play better, it belongs here.</p><h2>What works here</h2><p>Useful placements sit beside tools, guides and downloads where readers are already planning a session: a dice set beside the loot generator, a campaign notebook beside the NPC tracker, a map pack beside the town generator. We will not place advertising inside generated name lists, imitate download buttons, or sell undisclosed editorial mentions. Rates stay simple while traffic grows, and founding sponsors keep their agreed placement for the term booked.</p><h2>Contact</h2><p>Email <strong>${SITE.advertiseEmail}</strong> with your product, target page and budget range. We reply with current traffic, placements and rates. No paid links that pass ranking credit, no undisclosed sponsorships.</p>${emailCapture}</section>`}));
 write("/support", page({mailerLite:true,title:`Support DnD Namer | ${SITE.name}`,desc:`Keep DnD Namer free: buy the book, share a generator, or share a generator.`,canonical:"/support/",h1:"Support DnD Namer",crumbs:[{href:"/",label:"Home"},{label:"Support"}],body:`<p class="lede">The generators stay free, with no signup. Support keeps new races, guides and DM tools shipping.</p><section class="prose"><h2>Best ways to help</h2><p>Buy <a href="/book/">10,000 Fantasy Names</a> on Amazon, share a generator with your table, embed the <a href="/embed/">free widget</a> on your campaign site, or download the <a href="/downloads/">free printables</a> and tell another GM.</p>${SITE.tipUrl?`<p><a class="book-buy" href="${SITE.tipUrl}" rel="nofollow noopener" target="_blank" onclick="dnnTrack('tip_click',{placement:'support_page'})">Leave a voluntary tip</a></p><p>Tips are voluntary, do not buy rankings, names or editorial coverage, and are processed by the payment provider.</p>`:`<p>The book and a share are the support that matters most. Sharing one generator with a game master who names twelve NPCs a week does more than a like ever will: it puts the tool into a real session, where saved names, printables and guides keep helping long after the first click. Embedding a generator on a campaign blog, linking a guide from a forum answer, or printing the free NPC pack for a new game master all count as support, and none of them costs anything at all, ever, for anyone who plays tabletop games. Support also means telling us when a name sounds wrong, because corrections improve the phonetic rules for every player who uses that generator afterwards.</p>`}${emailCapture}</section>`}));
 write("/gear", page({mailerLite:true,title:`Tabletop Gear We Recommend | ${SITE.name}`,desc:`Dice, notebooks, screens and tabletop essentials for game masters, with clear affiliate disclosure.`,canonical:"/gear/",h1:"Tabletop Gear",crumbs:[{href:"/",label:"Home"},{label:"Gear"}],body:`<p class="lede">Essentials for the table that names built: dice you can read, notebooks that survive campaigns, and screens that hide your NPC list.</p><section class="prose"><h2>Affiliate disclosure</h2><p>When affiliate links are active on this page, DnD Namer may earn a commission if you buy through them, at no extra cost to you. Recommendations are chosen for table use first; commission never buys a placement. Prices and availability are set by the retailer.</p>${SITE.affiliateGear.length?`<ul class="cards">${SITE.affiliateGear.map(g=>`<li><a href="${g.url}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('affiliate_click',{placement:'gear_page',product_slug:'${g.name}'})"><strong>${g.name}</strong><span>${g.blurb} · ${g.retailer}</span></a></li>`).join("")}</ul>`:`<p>Start with the free <a href="/downloads/">printables</a>, the <a href="/tools/">DM tools</a> and the <a href="/book/">book</a>.</p>`}<h2>Choosing for a real table</h2><p>Start with the failures that ruin sessions: dice nobody can read in low light, a notebook that will not lie flat behind the screen, loose NPC cards with nowhere to live. Fix those three and most tables need little else. Everything beyond that is comfort, not necessity, and the free generators and printables on this site remain the core kit.</p><h2>What earns a place here</h2><p>Readable dice, lay-flat campaign notebooks, a GM screen with pockets, dry-erase initiative trackers, and storage that keeps minis alive between sessions. If it does not survive a real campaign, it does not get listed.</p>${emailCapture}</section>`}));
+
+// ---------------------------------------------------------------- Saved Name Bank v1
+write("/bank", page({
+  title: `Saved Name Bank — Collections, Notes, Export and Share | ${SITE.name}`,
+  desc: `Your private DnD Namer bank: organise starred fantasy names into campaign collections, add notes and tags, draw unused NPC names in session, then export or share. No signup.`,
+  canonical: "/bank/", h1: "Saved Name Bank",
+  crumbs: [{href:"/",label:"Home"},{label:"Name Bank"}],
+  schema: {"@context":"https://schema.org","@type":"WebApplication",name:"DnD Namer Saved Name Bank",
+    url:`https://${SITE.domain}/bank/`,image:`https://${SITE.domain}/og/default.jpg`,
+    applicationCategory:"GameApplication",operatingSystem:"Any",
+    browserRequirements:"Requires JavaScript and browser local storage; no account",
+    offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},isPartOf:{"@id":`https://${SITE.domain}/#website`}},
+  body: `<p class="lede">Every name you star, organised for the campaign it belongs to. Collections, notes, tags and a session draw — stored only in this browser, with export and share links when you need them elsewhere.</p>
+<section id="bank-app" class="bank-app" aria-label="Saved Name Bank">
+  <div id="bank-shared" class="bank-shared" hidden></div>
+  <div id="bank-stats" class="bank-stats" aria-label="Bank summary"></div>
+  <p id="bank-status" class="bank-status" role="status" aria-live="polite"></p>
+
+  <section class="bank-card" aria-labelledby="bank-session-title">
+    <h2 id="bank-session-title">Session mode</h2>
+    <p>Draw an unused name the moment the party asks for someone you never planned. Mark it used and draw the next without breaking the scene.</p>
+    <div id="bank-draw-result" class="bank-draw-result"></div>
+    <div class="bank-controls">
+      <label>Draw from<select id="bank-session-collection"></select></label>
+      <button type="button" class="bank-btn primary" data-bank-action="draw">Draw unused name</button>
+      <button type="button" class="bank-btn" data-bank-action="copy-draw">Copy draw</button>
+      <button type="button" class="bank-btn" data-bank-action="draw-used-next">Mark used and draw next</button>
+      <button type="button" class="bank-btn" data-bank-action="reset-used">Reset used</button>
+    </div>
+  </section>
+
+  <section class="bank-card" aria-labelledby="bank-add-title">
+    <h2 id="bank-add-title">Add a name</h2>
+    <form id="bank-add-form" class="bank-form">
+      <label>Name<input name="name" required maxlength="160" placeholder="Aelar Moonwhisper" autocomplete="off"></label>
+      <label>Collection<select name="collectionId" id="bank-add-collection"></select></label>
+      <label>Tags<input name="tags" placeholder="ally, innkeeper, session-4" autocomplete="off"></label>
+      <label class="bank-form-wide">Note<textarea name="note" rows="2" placeholder="Who they are, where the party met them, what they want"></textarea></label>
+      <button type="submit" class="bank-btn primary">Save to bank</button>
+    </form>
+  </section>
+
+  <section class="bank-card" aria-labelledby="bank-collections-title">
+    <h2 id="bank-collections-title">Collections</h2>
+    <p>Keep one collection per campaign, or split by job: NPCs, Places and Villains are ready to use. Choose where new stars land, then star names in any generator without sorting them later.</p>
+    <ul id="bank-collections" class="bank-collections"></ul>
+    <form id="bank-collection-form" class="bank-inline-form">
+      <label>New collection<input name="name" required maxlength="60" placeholder="Waterdeep campaign" autocomplete="off"></label>
+      <button type="submit" class="bank-btn">Create collection</button>
+    </form>
+  </section>
+
+  <section class="bank-card" aria-labelledby="bank-names-title">
+    <h2 id="bank-names-title">Your names</h2>
+    <div class="bank-controls bank-filters">
+      <label>Search<input id="bank-search" type="search" placeholder="Name, note, tag, source" autocomplete="off"></label>
+      <label>Collection<select id="bank-filter-collection"></select></label>
+      <label>Status<select id="bank-filter-status"><option value="all">All</option><option value="unused">Unused</option><option value="used">Used</option></select></label>
+      <label>Sort<select id="bank-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A to Z</option><option value="collection">Collection</option></select></label>
+    </div>
+    <ul id="bank-list" class="bank-list"></ul>
+  </section>
+
+  <section class="bank-card" aria-labelledby="bank-export-title">
+    <h2 id="bank-export-title">Export, share and import</h2>
+    <p>Exports and share links use the current view, so filter to one collection first when you only want that campaign. JSON is the full backup and re-imports cleanly. CSV suits spreadsheets. Markdown drops into campaign notes. Print makes a screen-ready sheet.</p>
+    <div class="bank-actions">
+      <button type="button" class="bank-btn primary" data-bank-action="share-view">Share current view</button>
+      <button type="button" class="bank-btn" data-bank-action="copy-view">Copy names</button>
+      <button type="button" class="bank-btn" data-bank-action="export-json">Download JSON</button>
+      <button type="button" class="bank-btn" data-bank-action="export-csv">Download CSV</button>
+      <button type="button" class="bank-btn" data-bank-action="export-markdown">Download Markdown</button>
+      <button type="button" class="bank-btn" data-bank-action="print-view">Print sheet</button>
+    </div>
+    <p class="bank-note">A share link carries the selected names, collections, notes and tags inside the link itself. Anyone with the link can read them. It is built for sending to your table, not for secrets.</p>
+    <div class="bank-controls">
+      <label>Import JSON, CSV, Markdown or text<input id="bank-import-file" type="file" accept=".json,.csv,.md,.txt,application/json,text/csv,text/markdown,text/plain"></label>
+      <button type="button" class="bank-btn" data-bank-action="import-tools">Import saved DM tool cards</button>
+      <button type="button" class="bank-btn danger" data-bank-action="clear-bank">Clear bank</button>
+    </div>
+  </section>
+  <div id="bank-print-area" aria-hidden="true"></div>
+</section>
+${bookBanner("bank_page")}
+<section class="prose"><h2>How the bank fits a real campaign</h2>
+<p>Generate in bulk before the session, star generously, then sort once. A practical setup is one collection for the campaign, with tags for the jobs names will do at the table: innkeeper, guard, merchant, rival, villain, place. Notes should capture the one detail that makes the name playable — a want, a secret, a mannerism, or the scene where the party first heard it. When a name is spent in play, mark it used rather than deleting it. The used list becomes a cast index, and the unused pool stays clean for improvisation.</p>
+<h2>Private by design, portable by export</h2>
+<p>There is no account and no server copy. Your bank lives in this browser's local storage, which makes it fast and private, and also means clearing browser data clears the bank. Export JSON after a big prep session and keep the file with your campaign notes. That single habit turns a browser tool into a durable asset you can move between devices, restore after a browser change, or hand to a co-game-master. CSV and Markdown exports serve the same names to spreadsheets and note apps without locking them into DnD Namer.</p>
+<h2>Sharing with your table</h2>
+<p>Share links are made for co-game-masters, writing partners and players building a shared cast. Filter to the campaign collection, create the link, and send it through whatever channel your table already uses. The recipient previews the names and adds copies to their own browser bank; your originals never change. Because notes travel with the names, keep private plot secrets out of shared collections or export a filtered view with only the material meant for other eyes.</p>
+<h2>Start filling it</h2>
+<p>Star names from the <a href="/elf-name-generator/">elf</a>, <a href="/tiefling-name-generator/">tiefling</a>, <a href="/dwarf-name-generator/">dwarf</a> and <a href="/tavern-name-generator/">tavern</a> generators, generate full NPC and town cards in the <a href="/tools/">DM tools</a>, or download the free <a href="/downloads/">printable name packs</a> and import the keepers. The <a href="/guides/npc-names-on-the-fly/">NPC names on the fly guide</a> shows the prep rhythm that keeps a bank useful instead of becoming a pile.</p></section>
+${emailCapture}`
+}));
+
 
 // ---------------------------------------------------------------- methodology (E-E-A-T)
 write("/methodology", page({
@@ -579,11 +771,13 @@ console.log(`built ${urls.length} pages -> ${OUT}/`);
 const clientJs = `
 const RACES=window.DNN_RACES||{};
 ${fs.readFileSync("lib/generate.js","utf8").replace(/^import .*$/gm,"").replace(/^export const RACES.*$/m,"").replace(/export /g,"")}
+${fs.readFileSync("lib/bank.js","utf8").replace(/export /g,"")}
 // ============ UI layer v2: game-feel interactions ============
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const store={get k(){try{return JSON.parse(localStorage.getItem("dnn")||"{}")}catch(e){return{}}},
-  set(o){try{localStorage.setItem("dnn",JSON.stringify(o))}catch(e){}}};
-let state=store.k; state.saved=state.saved||[]; state.forged=state.forged||0;
+  set(o){try{localStorage.setItem("dnn",JSON.stringify(o));return true}catch(e){return false}}};
+let state=bankNormalizeState(store.k);
+function persistState(){if(!store.set(state))toast("Browser storage is full — export your Name Bank as JSON.");}
 
 function toast(msg){
   let t=$("#toast"); if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);}
@@ -591,24 +785,29 @@ function toast(msg){
   clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1400);
 }
 function updateForged(n){
-  state.forged+=n; store.set(state);
+  state.forged+=n; persistState();
   $$(".forged-n").forEach(e=>e.textContent=state.forged.toLocaleString());
 }
 function chip(name){
-  const saved=state.saved.includes(name);
-  return \`<li class="chip\${saved?" saved":""}" data-n="\${name}"><span class="nm">\${name}</span><button class="star" aria-label="save name">\${saved?"★":"☆"}</button></li>\`;
+  const saved=!!bankFindEntryByName(state,name);
+  const safe=bankEscapeHtml(name);
+  return \`<li class="chip\${saved?" saved":""}" data-n="\${safe}"><span class="nm">\${safe}</span><button class="star" aria-label="\${saved?"remove from":"save to"} Name Bank">\${saved?"★":"☆"}</button></li>\`;
 }
 function renderNames(list,names){
   list.innerHTML=names.map(chip).join("");
   $$(".chip",list).forEach((c,i)=>{c.style.animationDelay=(i*28)+"ms";c.classList.add("pop");});
 }
 function renderSavedBar(){
-  const bar=$("#savedbar"); if(!bar) return;
-  const n=state.saved.length;
-  bar.classList.toggle("has",n>0);
-  $(".saved-count",bar).textContent=n;
-  const listEl=$("#savedlist");
-  if(listEl) listEl.innerHTML=state.saved.map(x=>\`<li class="chip saved" data-n="\${x}"><span class="nm">\${x}</span><button class="star" aria-label="remove">★</button></li>\`).join("");
+  bankNormalizeState(state);
+  const bar=$("#savedbar");
+  const n=state.bank.entries.length;
+  if(bar){
+    bar.classList.toggle("has",n>0);
+    $(".saved-count",bar).textContent=n;
+    const listEl=$("#savedlist");
+    if(listEl) listEl.innerHTML=state.bank.entries.map(x=>chip(x.name)).join("");
+  }
+  bankRenderSavedBarExtras();
 }
 function doGenerate(g,scrollAfter){
   const btn=$(".reroll",g), list=$(".names",g);
@@ -633,15 +832,23 @@ document.addEventListener("click",e=>{
   const star=e.target.closest(".star");
   if(star){
     const li=star.closest(".chip"), name=li.dataset.n;
-    const i=state.saved.indexOf(name);
-    if(i>=0){state.saved.splice(i,1); li.classList.remove("saved"); star.textContent="☆"; toast("Removed");}
-    else{state.saved.unshift(name); if(state.saved.length>60)state.saved.pop();
+    const existing=bankFindEntryByName(state,name);
+    if(existing){bankRemoveEntry(state,existing.id); toast("Removed from Name Bank");}
+    else{
+      const gen=li.closest(".gen");
+      const label=gen&&gen.dataset.label?gen.dataset.label+" generator":document.title.split("|")[0].trim();
+      const result=bankAddEntry(state,{name,source:label,sourceUrl:location.pathname});
+      if(!result.added){toast(result.reason==="full"?"Name Bank is full — export and clear old names":"Could not save that name");return;}
       li.classList.add("saved"); star.textContent="★"; star.classList.add("burst");
-      setTimeout(()=>star.classList.remove("burst"),500); toast("★ Saved"); if(window.dnnTrack)dnnTrack("name_star",{bank_size_after:state.saved.length});dispatchEvent(new Event("dnn:engaged"));}
-    store.set(state);
-    $$(".chip").forEach(c=>{if(c.dataset.n===name){const on=state.saved.includes(name);
-      c.classList.toggle("saved",on); const st2=$(".star",c); if(st2)st2.textContent=on?"\u2605":"\u2606";}});
-    renderSavedBar(); return;
+      setTimeout(()=>star.classList.remove("burst"),500);
+      toast("★ Saved to "+bankCollectionById(state,result.entry.collectionId).name);
+      if(window.dnnTrack)dnnTrack("name_star",{bank_size_after:state.bank.entries.length,collection:bankCollectionById(state,result.entry.collectionId).name});
+      dispatchEvent(new Event("dnn:engaged"));
+    }
+    persistState();
+    $$(".chip").forEach(c=>{if(bankNameKey(c.dataset.n)===bankNameKey(name)){const on=!!bankFindEntryByName(state,name);
+      c.classList.toggle("saved",on); const st2=$(".star",c); if(st2){st2.textContent=on?"\u2605":"\u2606";st2.setAttribute("aria-label",on?"remove from Name Bank":"save to Name Bank");}}});
+    renderSavedBar(); if(window.bankRenderPage)bankRenderPage(); return;
   }
   const li=e.target.closest(".chip,.names li");
   if(li){
@@ -659,7 +866,7 @@ document.addEventListener("click",e=>{
   const sb=$("#savedbar");
   if(sb&&sb.classList.contains("open")&&!e.target.closest("#savedbar")){sb.classList.remove("open");}
   const cp=e.target.closest("#savedbar .copy-all");
-  if(cp&&state.saved.length){if(navigator.clipboard)navigator.clipboard.writeText(state.saved.join("\\n"));toast("Copied "+state.saved.length+" names");return;}
+  if(cp&&state.bank.entries.length){bankCopyText(bankToText(state.bank.entries)).then(()=>toast("Copied "+state.bank.entries.length+" names")).catch(()=>toast("Copy failed"));if(window.dnnTrack)dnnTrack("bank_export",{format:"copy",count:state.bank.entries.length});return;}
 });
 // convert legacy static name lists into interactive chips
 $$(".names").forEach(l=>{const names=$$("li",l).map(x=>x.textContent.trim()).filter(Boolean);
@@ -669,7 +876,10 @@ document.addEventListener("keydown",e=>{
     const g=$(".gen"); if(g){e.preventDefault(); doGenerate(g);}
   }
 });
+persistState(); // persist the v1->v2 bank migration on first load
+window.DNN_BANK_HOOKS={state,persist:persistState,toast,track:(n,p)=>{if(window.dnnTrack)dnnTrack(n,p)},syncSavedUI:renderSavedBar};
 renderSavedBar();
+bankInitUI();
 $$(".forged-n").forEach(e=>e.textContent=state.forged.toLocaleString());
 // mobile FAB: show when generator is off-screen
 const rollBtn=$(".gen .reroll"), fabEl=$("#fab");
