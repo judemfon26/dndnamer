@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-29",
+    title: "Free name API and embed widget v2",
+    body: `Every generator now ships as free static JSON at <a href="/api/">the DnD Namer API</a>: a culture catalogue, pre-generated name pools for all 71 traditions, curated meanings for the priority cultures, and an OpenAPI description. No key and no signup; fetch a culture file once, cache it, and sample locally, with a visible attribution link. The <a href="/embed/">embed widget</a> was rebuilt on the same pools, so it finally shows the culture it was asked for, with re-roll, tap-to-copy, star-to-save, gender, count, theme and culture-picker options. Older embed snippets keep working unchanged.`,
+  },
+  {
+    date: "2026-12-29",
     title: "Saved Name Bank with collections, session draw, export and share links",
     body: `Starred names now have a proper home at <a href="/bank/">the Saved Name Bank</a>. Organise them into campaign collections, add notes and tags, mark names used as they enter play, and draw an unused name mid-session when the party asks for someone unplanned. The bank exports to JSON, CSV, Markdown and a print sheet, imports those formats back, and creates share links that carry a filtered collection to a co-game-master or writing partner. Everything remains local to your browser with no account; names starred before this release migrate automatically.`,
   },
