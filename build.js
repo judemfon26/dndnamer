@@ -4,7 +4,8 @@ import { RACES as CORE, VARIANTS } from "./data/races.js";
 import { RACES2 } from "./data/races2.js";
 import { RACES3 } from "./data/races3.js";
 import { PLACES } from "./data/places.js";
-const RACES = { ...CORE, ...RACES2, ...RACES3, ...PLACES };
+import { RACES4 } from "./data/races4.js";
+const RACES = { ...CORE, ...RACES2, ...RACES3, ...RACES4, ...PLACES };
 import { generateSet } from "./lib/generate.js";
 import { page, SITE } from "./lib/template.js";
 import { EDITORIAL } from "./data/editorial.js";
@@ -107,7 +108,8 @@ function widget(raceKey, gender, seed, letter = null) {
   const names = letter
     ? generateSet(raceKey, gender, seed, 400).filter(n => n[0].toLowerCase() === letter).slice(0, LETTER_PAGE_NAMES)
     : generateSet(raceKey, gender, seed, 24);
-  return `<section class="gen card" data-race="${raceKey}" data-gender="${gender}"${letter ? ` data-letter="${letter}"` : ""}>
+  const R=RACES[raceKey]; const raceData=JSON.stringify({[raceKey]:{onset:R.onset,mid:R.mid,coda:R.coda,syl:R.syl,gendered:!!R.gendered,female:R.female||[],male:R.male||[],...(R.sep?{sep:R.sep}:{}),...(R.fuse?{fuse:true}:{})}});
+  return `<script>window.DNN_RACES=Object.assign(window.DNN_RACES||{},${raceData});</script><section class="gen card" data-race="${raceKey}" data-gender="${gender}"${letter ? ` data-letter="${letter}"` : ""}>
   <div class="controls">
     <button class="reroll" type="button"><span class="die">\ud83c\udfb2</span> Generate new names</button>
     <label class="count-wrap">Count
@@ -150,9 +152,31 @@ function letterPageExists(pool) {
 const VALID_LETTERS = Object.fromEntries(Object.keys(RACES).map(k =>
   [k, LETTERS.filter(L => letterPageExists(letterPool(k, L)))]));
 
-const bookBanner = (placement="generator_banner") => `<aside class="book-banner" data-placement="${placement}">
-<p><strong>10,000 Fantasy Names</strong> — the DnD Namer book: 40 chapters of names with naming rules and QR links back to these generators. <em>Coming soon to Amazon.</em></p>
-<p><a href="/book/" onclick="dnnTrack('book_click',{placement:'${placement}',format:'coming_soon'})">See the book</a> · <a href="/downloads/dndnamer-100-npc-names.pdf" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'npc100'})">Free: 100 NPC Names PDF</a></p></aside>`;
+// Non-disruptive book funnel: inline AFTER the tool has delivered value, reserved
+// height (no CLS), one quiet sticky mobile bar only after engagement/scroll and
+// dismissible for the session, no exit popup. Buy buttons auto-show when an ASIN
+// is set in lib/template.js; affiliate tag + required disclosure auto-show only
+// when an Associates tag is set. A/B variant is sticky per visitor (localStorage),
+// assigned without blocking render; both variants server-rendered in reserved box.
+const amazonUrl = (asin, placement) => {
+  const tag = SITE.amazonAssociateTagUS;
+  return `https://www.amazon.com/dp/${asin}?utm_source=dndnamer&utm_medium=book_banner&utm_campaign=10000_fantasy_names&utm_content=${placement}${tag ? `&tag=${tag}` : ""}`;
+};
+const bookDisclosure = () => SITE.amazonAssociateTagUS
+  ? `<p class="book-disclosure">As an Amazon Associate I earn from qualifying purchases. This is our own book, so we also earn a royalty when you buy it.</p>`
+  : `<p class="book-disclosure">This is our own book; buying it supports DnD Namer.</p>`;
+const buyButtons = (placement) => {
+  const btns = [];
+  if (SITE.bookAsinPaperback) btns.push(`<a class="book-buy" href="${amazonUrl(SITE.bookAsinPaperback, placement)}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'${placement}',format:'paperback',variant:document.querySelector('[data-book-variant]')?.dataset.bookVariant||'a'})">Buy paperback on Amazon · ${SITE.bookPricePaperback}</a>`);
+  if (SITE.bookAsinEbook) btns.push(`<a class="book-buy secondary" href="${amazonUrl(SITE.bookAsinEbook, placement)}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'${placement}',format:'ebook',variant:document.querySelector('[data-book-variant]')?.dataset.bookVariant||'a'})">Ebook · ${SITE.bookPriceEbook}</a>`);
+  return btns.length ? `<p class="book-actions">${btns.join(" ")}</p>${bookDisclosure()}` : `<p class="book-actions"><a class="book-buy" href="/book/" onclick="dnnTrack('book_click',{placement:'${placement}',format:'coming_soon'})">See the book</a> <a class="book-buy secondary" href="/downloads/dndnamer-100-npc-names.pdf" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'npc100'})">Free 100 NPC Names PDF</a></p>`;
+};
+const bookBanner = (placement="after_tool") => `<aside class="book-banner" data-placement="${placement}" data-book-variant="a" aria-label="10,000 Fantasy Names book">
+<div class="book-variant" data-variant="a"><p><strong>Keep naming at the table.</strong> <em>10,000 Fantasy Names</em> puts 40 chapters, naming rules and QR links to these generators in one book.</p>${buyButtons(placement)}</div>
+<div class="book-variant" data-variant="b" hidden><p><strong>Names for the whole campaign.</strong> Peoples, callings, cultures, taverns, guilds and kingdoms — 10,000 counted names, ready in seconds.</p>${buyButtons(placement)}</div>
+</aside>
+<div class="book-sticky" data-book-sticky hidden><span><strong>10,000 Fantasy Names</strong> — the DnD Namer book</span>${SITE.bookAsinPaperback ? `<a href="${amazonUrl(SITE.bookAsinPaperback,"sticky_mobile")}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'sticky_mobile',format:'paperback'})">Buy on Amazon</a>` : `<a href="/book/" onclick="dnnTrack('book_click',{placement:'sticky_mobile',format:'coming_soon'})">See book</a>`}<button type="button" data-book-dismiss aria-label="Dismiss book banner">×</button></div>
+<script>(function(){try{var v=localStorage.getItem("dnn_book_variant");if(!v){v=Math.random()<0.5?"a":"b";localStorage.setItem("dnn_book_variant",v);}document.querySelectorAll("[data-book-variant]").forEach(function(el){el.dataset.bookVariant=v;el.querySelectorAll(".book-variant").forEach(function(x){x.hidden=x.dataset.variant!==v;});});var bar=document.querySelector("[data-book-sticky]");if(!bar||sessionStorage.getItem("dnn_book_dismissed"))return;var shown=false;function show(){if(shown)return;shown=true;bar.hidden=false;document.body.classList.add("has-book-sticky");if(window.dnnTrack)dnnTrack("book_banner_view",{placement:"sticky_mobile",variant:v});}addEventListener("scroll",function(){if(scrollY>700)show();},{passive:true});addEventListener("dnn:engaged",show,{once:true});bar.querySelector("[data-book-dismiss]").addEventListener("click",function(){bar.hidden=true;document.body.classList.remove("has-book-sticky");sessionStorage.setItem("dnn_book_dismissed","1");});}catch(e){}})();</script>`;
 function seoBlock(slugKey, R) {
   const s = SEO20[slugKey + "-name-generator"]; if (!s) return "";
   return `<section class="prose seo-pack"><h2>${R.label} naming conventions</h2><p>${s.intro}</p>${s.conv}
@@ -163,7 +187,7 @@ function seoBlock(slugKey, R) {
 function seoSchema(slugKey, R) {
   const s = SEO20[slugKey + "-name-generator"]; if (!s) return null;
   return {"@context":"https://schema.org","@graph":[
-    {"@type":"WebApplication",name:`${R.label} Name Generator`,applicationCategory:"GameApplication",operatingSystem:"Any",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
+    {"@type":"WebApplication",name:`${R.label} Name Generator`,url:`https://${SITE.domain}/${slugKey}-name-generator/`,image:`https://${SITE.domain}/og/${slugKey}-name-generator.jpg`,applicationCategory:"GameApplication",operatingSystem:"Any",browserRequirements:"Requires JavaScript for re-rolls; names are pre-rendered",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},isPartOf:{"@id":`https://${SITE.domain}/#website`}},
     {"@type":"FAQPage",mainEntity:s.faq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}]};
 }
 function letterLinks(raceKey) {
@@ -182,7 +206,7 @@ for (const [key, R] of Object.entries(RACES)) {
     desc: R.sep
       ? `Free ${R.label.toLowerCase()} name generator. Instantly create authentic ${R.label.toLowerCase()} names for D&D campaigns, fantasy worldbuilding and RPG settings — ${R.descNote || "built from real naming conventions"}.`
       : `Free ${R.label.toLowerCase()} name generator. Instantly create authentic ${R.label.toLowerCase()} names for D&D, fantasy writing and RPG characters. Male, female and gender-neutral.`,
-    canonical: `/${s}-name-generator/`,
+    canonical: `/${s}-name-generator/`, ogImage: SEO20[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
     h1: `${R.label} Name Generator`,
     crumbs,
     schema: seoSchema(s, R) || { "@context":"https://schema.org","@type":"WebApplication",
@@ -190,6 +214,7 @@ for (const [key, R] of Object.entries(RACES)) {
       operatingSystem:"Any", offers:{"@type":"Offer",price:"0",priceCurrency:"USD"} },
     body: `<p class="lede">Generate authentic ${R.label.toLowerCase()} names in one click. Every name is built from the tradition's real ${R.sep ? "naming conventions" : "phonetics"} — documented below — not random ${R.sep ? "words" : "letters"}.</p>
 ${widget(key, "neutral", key)}
+${bookBanner("after_tool")}
 ${R.sep ? "" : `<section class="related"><ul class="links filter-chips">
 ${GENDERS.map(g => `<li><a href="/${s}-name-generator/${g}/">${g[0].toUpperCase()+g.slice(1)}</a></li>`).join("")}
 </ul></section>`}
@@ -197,9 +222,9 @@ ${GENDERS.map(g => `<li><a href="/${s}-name-generator/${g}/">${g[0].toUpperCase(
 ${anatomy(key, R)}
 ${exampleTable(key, R)}
 <h3>Canonical examples</h3><p>${R.seeds.join(" · ")}</p></section>
-${bookBanner()}
 ${seoBlock(s, R)}
 ${editorialBlock(key, R)}
+<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li></ul></section>
 ${related(key)}
 ${letterLinks(key)}`
   }));
@@ -235,15 +260,16 @@ ${related(key)}`,
       canonical: `/${s}-names-starting-with-${L}/`,
       h1: `${R.label} Names Starting With ${L.toUpperCase()}`,
       crumbs: [{href:"/",label:"Home"},{href:`/${s}-name-generator/`,label:`${R.label} names`},{label:L.toUpperCase()}],
-      body: `<p class="lede">${R.label} names beginning with <strong>${L.toUpperCase()}</strong> — tap to copy, or forge a fresh batch.</p>
+      noindex: pool.length < 18,
+      body: `<p class="lede">${R.label} names beginning with <strong>${L.toUpperCase()}</strong> — tap to copy, or forge a fresh batch. Full tool: <a href="/${s}-name-generator/">${R.label} Name Generator</a>.</p>
 ${widget(key, "neutral", key + L + "seed", L)}
 <section class="prose"><h2>Reading the ${L.toUpperCase()}-names</h2><p>${letterAnalysis(key, R, L, pool)}</p></section>
 <section class="related"><h2>Need something else?</h2><ul class="links">
-<li><a href="/${s}-name-generator/">Full ${R.label.toLowerCase()} name generator</a></li>
+<li><a href="/${s}-name-generator/">${R.label} Name Generator</a></li>
 ${R.sep ? "" : GENDERS.map(g=>`<li><a href="/${s}-name-generator/${g}/">${g} ${R.label.toLowerCase()} names</a></li>`).join("")}
 </ul></section>
 ${letterLinks(key)}`
-    }));
+    }), { indexable: pool.length >= 18 });
   }
 }
 
@@ -264,13 +290,14 @@ for (const [gk, glabel] of Object.entries(GENRES)) {
   if (!members.length) continue;
   const isPlace = PLACE_HUBS.has(gk);
   write(`/${gk}-name-generator`, page({
-    title: isPlace ? `${glabel} Name Generator — Taverns, Inns & More | ${SITE.name}` : `${glabel} Name Generator — Every Race | ${SITE.name}`,
+    title: gk==="dnd" ? `D&D Name Generator — Elf, Tiefling, Dragonborn and Every Race | ${SITE.name}` : gk==="fantasy" ? `Fantasy Name Generator — Characters, NPCs, Taverns and Kingdoms | ${SITE.name}` : isPlace ? `${glabel} Name Generator — Taverns, Inns & More | ${SITE.name}` : `${glabel} Name Generator — Every Race | ${SITE.name}`,
     desc: isPlace ? `Free fantasy ${glabel.toLowerCase()} name generators — taverns, inns and more to come. Name the locations of your campaign in seconds.`
                   : `Free ${glabel} name generators for every race. Create character names for your campaign in seconds.`,
     canonical: `/${gk}-name-generator/`,
     h1: `${glabel} Name Generator`,
     crumbs: [{href:"/",label:"Home"},{label:glabel}],
     body: `<p class="lede">${GENRE_INTROS[gk] || `Pick a ${isPlace ? "type" : "race"} to generate ${glabel} names.`}</p>
+${(gk==="dnd"||gk==="fantasy") ? widget("elf","neutral",gk+"hub") + bookBanner("hub_after_tool") : ""}
 <ul class="cards">${members.map(([k,R])=>{
       const ex = (GENRE_SEEDS[gk] || {})[k] || R.seeds.slice(0,3);
       return `<li><a href="/${slug(k)}-name-generator/"><strong>${R.label}</strong><span>${ex.slice(0,3).join(", ")}</span></a></li>`;
@@ -425,7 +452,7 @@ write("/book", page({
 <p>Exactly 10,000 counted names across 40 chapters of 250: peoples, callings, cultures, and places and powers. Every chapter carries a naming-rules box, pronunciation and meaning glosses, and a QR code linking back to the matching free generator on this site, so the book and the tools work as one system at the table.</p>
 <p>Bonus back matter, excluded from the count: 300 epithets, a family-name combiner, a d100 index and a session tracker.</p>
 <h2>Formats</h2><p>Paperback 7×10, 270 pages, planned $19.99. Ebook planned $9.99. Prices confirmed on the live Amazon listing at launch.</p>
-${SITE.bookAsinPaperback ? `<p><a href="https://www.amazon.com/dp/${SITE.bookAsinPaperback}" rel="nofollow sponsored" onclick="dnnTrack('book_click',{placement:'book_page',format:'paperback'})">Buy the paperback on Amazon</a></p>` : `<p><em>Amazon link appears here the day the listing goes live.</em></p>`}
+${(SITE.bookAsinPaperback||SITE.bookAsinEbook) ? buyButtons("book_page") : `<p><em>Amazon buy buttons appear here the day the listing goes live.</em></p>`}
 <h2>Start free</h2><p>Download the free <a href="/downloads/dndnamer-100-npc-names.pdf">100 NPC Names PDF</a>, or use the <a href="/dnd-name-generator/">generators</a> and <a href="/tools/">DM tools</a> now — no signup.</p>
 <h2>How to use it at the table</h2><p>Open the chapter that matches the character in front of you, scan the numbered names until one sounds right, and say it aloud once before you commit. The naming-rules box at the top of each chapter explains why the names sound the way they do, so when a player asks where a name came from you have an answer that builds the world instead of breaking it. Family names and ready-to-use full names are separated from given names, which means a whole household, guild roster or tavern staff can be named from a single chapter in under a minute. Star the rejects in the margin: today's discarded name is next month's innkeeper, and a book that keeps its rejects is a book that keeps working.</p>
 <p>The QR code in every chapter opens the matching free generator on this site, where fresh names in the same tradition are one tap away and your saved bank persists between sessions. Print for the shelf and the screen, digital for search and speed — either way the system is the same: documented conventions, original combinations, and names built to be spoken aloud by real people at a real table.</p>
@@ -452,15 +479,58 @@ ${bookBanner("downloads_page")}
 <section class="related"><h2>More tools</h2><ul class="links"><li><a href="/tools/">DM generators</a></li><li><a href="/book/">The book</a></li><li><a href="/">All name generators</a></li></ul></section>`
 }));
 
+// ---------------------------------------------------------------- methodology (E-E-A-T)
+write("/methodology", page({
+  title: `How DnD Namer Works — Naming Methodology | ${SITE.name}`,
+  desc: `How DnD Namer generators are built: documented phonetics, morpheme banks, pronounceability filters, original combinations and human curation. No signup.`,
+  canonical: "/methodology/", h1: "How DnD Namer Works",
+  crumbs: [{href:"/",label:"Home"},{label:"Methodology"}],
+  schema: {"@type":"Article",headline:"How DnD Namer Works",author:{"@type":"Organization",name:SITE.name},dateModified:new Date().toISOString().slice(0,10)},
+  body: `<p class="lede">DnD Namer is a free fantasy and RPG name generator with documented naming conventions, meanings, and a save bank — no signup. This page explains how the names are made, so you can judge them rather than trust them.</p>
+<section class="prose"><h2>Method</h2><p>Each generator starts from the naming tradition itself: Tolkien's constructed languages for elves, the Old Norse Dvergatal for dwarves, virtue-name practice for tieflings, hedgerow storybook register for harengon, celestial elven roots for astral elves. We document the openings, syllable structures and endings that make a name sound like it belongs to that people, then build morpheme banks from those rules. Generated candidates pass pronounceability filters that reject consonant pileups, vowel floods and repeated fragments, because a name nobody can say aloud fails at the table no matter how it looks on screen.</p>
+<h2>Curation and originality</h2><p>Example names and meanings on priority pages are curated and checked for duplicates. Generated combinations are original; canonical examples from published fiction are labelled as examples of the tradition, not claimed as ours. We do not scrape competitor lists, fake reviews or ratings, or publish a page for every wording variation of a query. Thin variation pages are kept out of search indexes until they carry unique value.</p>
+<h2>Who makes this</h2><p>DnD Namer is an independent project by Jude Akpan, built for players, game masters and writers. Unofficial fan work; not affiliated with Wizards of the Coast. Corrections and tradition notes are welcome via the <a href="/contact/">contact page</a> — if a name does not fit its tradition, that feedback tunes the rules. See the <a href="/changelog/">changelog</a> for what shipped and when, the <a href="/guides/">guides</a> for the craft, and the <a href="/book/">book</a> for the print library.</p>
+<p>Last reviewed <time datetime="${new Date().toISOString().slice(0,10)}">${new Date().toISOString().slice(0,10)}</time>.</p></section>`
+}));
+fs.writeFileSync(path.join(OUT,"404.html"), page({
+  title: `Page Not Found | ${SITE.name}`, desc: `That page wandered off the map. Find fantasy name generators, DM tools, guides and free downloads on DnD Namer.`,
+  canonical: "/404.html", h1: "This name has not been forged yet", noindex: true,
+  body: `<p class="lede">The page you asked for does not exist — but the forges are lit.</p><ul class="cards"><li><a href="/dnd-name-generator/"><strong>D&D Name Generator</strong><span>Every race, one hub</span></a></li><li><a href="/elf-name-generator/"><strong>Elf Name Generator</strong><span>Meanings and conventions</span></a></li><li><a href="/tiefling-name-generator/"><strong>Tiefling Name Generator</strong><span>Virtue and infernal names</span></a></li><li><a href="/tools/"><strong>DM Tools</strong><span>NPC, tavern, loot, quest, town</span></a></li><li><a href="/guides/"><strong>Naming Guides</strong><span>Conventions and craft</span></a></li><li><a href="/downloads/"><strong>Free Downloads</strong><span>Printable name packs</span></a></li></ul>`
+}));
+
+// ---------------------------------------------------------------- embed widget
+write("/embed", page({
+  title: `Embed a Free Fantasy Name Generator | ${SITE.name}`,
+  desc: `Add a free DnD Namer fantasy name generator to your blog, campaign site or forum with one script tag. Attribution link included.`,
+  canonical: "/embed/", h1: "Embed a Name Generator",
+  crumbs: [{href:"/",label:"Home"},{label:"Embed"}],
+  body: `<p class="lede">Put a free fantasy name generator on your campaign blog, worldbuilding site or forum. One script tag, no signup, names generated on DnD Namer with an attribution link back to the full generator.</p>
+<section class="prose"><h2>Copy this snippet</h2><p><code>&lt;script src="https://${SITE.domain}/embed.js" data-race="elf" async&gt;&lt;/script&gt;</code></p>
+<p>Change <code>data-race</code> to any generator slug: elf, dwarf, orc, tiefling, dragonborn, tabaxi, tavern, guild, city and more. The widget is a lightweight iframe with pre-rendered names, a re-roll link to the full generator, and a visible credit line. It loads lazily, reserves its height so your page does not shift, and sets no cookies.</p>
+<h2>Why embed it</h2><p>Readers name a character without leaving your article, and every name follows the documented phonetics of its tradition rather than random syllables. Game masters can drop the tavern or NPC-adjacent generators into session notes; writers can give readers the same naming rules used in the story. Pair it with the free <a href="/downloads/">printable packs</a>, the <a href="/tools/">DM tools</a>, or the <a href="/book/">10,000 Fantasy Names book</a> for the full library.</p>
+<h2>Choosing a generator to embed</h2><p>Match the widget to the article it sits in: elf or dwarf for character creation, tavern and guild for game-master prep, dragon for villain and hoard features, vampire and warlock for dark-fantasy pieces. One widget per article keeps the page fast and the reader focused; link the other traditions in text instead of stacking iframes. Because the names are pre-rendered and the full tool opens on DnD Namer, readers get instant results even on slow connections, and your page keeps its own layout, fonts and advertising exactly as designed.</p><h2>Fair use</h2><p>Keep the attribution link visible and unmodified. Do not wrap the widget in ads, scrape its output at scale, or present the names as your own generator. Unofficial fan tool; not affiliated with Wizards of the Coast.</p></section>`
+}));
+write("/embed/widget", page({
+  title: `Name Generator Widget | ${SITE.name}`, desc: `Embeddable fantasy name generator widget by DnD Namer.`,
+  canonical: "/embed/widget/", h1: "Fantasy Name Generator", noindex: true,
+  body: `<p class="lede">Fresh names from <a href="/" target="_top">DnD Namer</a> — tap through for the full generator, meanings and save bank.</p><ul class="names">${generateSet("elf","neutral","embed",12).map(n=>`<li>${n}</li>`).join("")}</ul><p><a href="/elf-name-generator/" target="_top">Open the full Elf Name Generator</a> · <a href="/book/" target="_top">10,000 Fantasy Names book</a></p>`
+}), { indexable: false });
+
 // ------------------------------------------------------------- sitemap + robots
-const chunks = [];
-for (let i = 0; i < urls.length; i += 45000) chunks.push(urls.slice(i, i + 45000));
-chunks.forEach((c, i) => fs.writeFileSync(path.join(OUT, `sitemap-${i}.xml`),
-  `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
-    c.map(u => `<url><loc>https://${SITE.domain}${u}</loc></url>`).join("")}</urlset>`));
+const lastmod = new Date().toISOString().slice(0,10);
+const segments = {
+  generators: urls.filter(u => u.includes("-name-generator/") || u.includes("-names-starting-with-")),
+  guides: urls.filter(u => u.startsWith("/guides/")),
+  tools: urls.filter(u => u.startsWith("/tools/") || u.startsWith("/downloads/") || u.startsWith("/book/") || u.startsWith("/embed/")),
+  pages: urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/")),
+};
+const segNames = Object.entries(segments).filter(([,v])=>v.length).map(([name,list])=>{
+  fs.writeFileSync(path.join(OUT, `sitemap-${name}.xml`),
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${list.map(u=>`<url><loc>https://${SITE.domain}${u}</loc><lastmod>${lastmod}</lastmod></url>`).join("")}</urlset>`);
+  return name;
+});
 fs.writeFileSync(path.join(OUT, "sitemap.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${
-    chunks.map((_, i) => `<sitemap><loc>https://${SITE.domain}/sitemap-${i}.xml</loc></sitemap>`).join("")}</sitemapindex>`);
+  `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${segNames.map(n=>`<sitemap><loc>https://${SITE.domain}/sitemap-${n}.xml</loc><lastmod>${lastmod}</lastmod></sitemap>`).join("")}</sitemapindex>`);
 fs.writeFileSync(path.join(OUT, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: https://${SITE.domain}/sitemap.xml\n`);
 fs.cpSync("public", OUT, { recursive: true });
@@ -469,8 +539,7 @@ console.log(`built ${urls.length} pages -> ${OUT}/`);
 
 // ---- client bundle: same phonotactics as the build, so re-rolls match the pages ----
 const clientJs = `
-const RACES=${JSON.stringify(Object.fromEntries(Object.entries(RACES).map(([k,v])=>[k,
-  {onset:v.onset,mid:v.mid,coda:v.coda,syl:v.syl,gendered:!!v.gendered,female:v.female||[],male:v.male||[],...(v.sep?{sep:v.sep}:{}),...(v.fuse?{fuse:true}:{})}])))};
+const RACES=window.DNN_RACES||{};
 ${fs.readFileSync("lib/generate.js","utf8").replace(/^import .*$/gm,"").replace(/^export const RACES.*$/m,"").replace(/export /g,"")}
 // ============ UI layer v2: game-feel interactions ============
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -530,7 +599,7 @@ document.addEventListener("click",e=>{
     if(i>=0){state.saved.splice(i,1); li.classList.remove("saved"); star.textContent="☆"; toast("Removed");}
     else{state.saved.unshift(name); if(state.saved.length>60)state.saved.pop();
       li.classList.add("saved"); star.textContent="★"; star.classList.add("burst");
-      setTimeout(()=>star.classList.remove("burst"),500); toast("★ Saved"); if(window.dnnTrack)dnnTrack("name_star",{bank_size_after:state.saved.length});}
+      setTimeout(()=>star.classList.remove("burst"),500); toast("★ Saved"); if(window.dnnTrack)dnnTrack("name_star",{bank_size_after:state.saved.length});dispatchEvent(new Event("dnn:engaged"));}
     store.set(state);
     $$(".chip").forEach(c=>{if(c.dataset.n===name){const on=state.saved.includes(name);
       c.classList.toggle("saved",on); const st2=$(".star",c); if(st2)st2.textContent=on?"\u2605":"\u2606";}});
@@ -541,7 +610,7 @@ document.addEventListener("click",e=>{
     const name=li.dataset.n||li.textContent;
     if(navigator.clipboard)navigator.clipboard.writeText(name);
     li.classList.add("copied"); setTimeout(()=>li.classList.remove("copied"),600);
-    toast("Copied \u201C"+name+"\u201D"); if(window.dnnTrack)dnnTrack("name_copy",{copy_method:"tap"}); return;
+    toast("Copied \u201C"+name+"\u201D"); if(window.dnnTrack)dnnTrack("name_copy",{copy_method:"tap"});dispatchEvent(new Event("dnn:engaged")); return;
   }
   const b=e.target.closest(".reroll");
   if(b){doGenerate(b.closest(".gen")); return;}
