@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-29",
+    title: "Saved Name Bank with collections, session draw, export and share links",
+    body: `Starred names now have a proper home at <a href="/bank/">the Saved Name Bank</a>. Organise them into campaign collections, add notes and tags, mark names used as they enter play, and draw an unused name mid-session when the party asks for someone unplanned. The bank exports to JSON, CSV, Markdown and a print sheet, imports those formats back, and creates share links that carry a filtered collection to a co-game-master or writing partner. Everything remains local to your browser with no account; names starred before this release migrate automatically.`,
+  },
+  {
+    date: "2026-12-29",
     title: "Giant, necromancer, bard, paladin, ranger, witch, Chinese, Indian and satyr generators",
     body: `Nine more traditions join the set, each with its own phonotactic table and editorial. Giant names follow the Norse jotnar register; necromancer, bard, paladin, ranger and witch cover the class-flavoured searches players actually make; Chinese and Indian generators add meaningful-element naming beyond the European defaults; satyr names bring the Dionysian revel register. The DM tools also gained canonical tags, structured data and sitemap entries so NPC, tavern, loot, quest and town generators are discoverable as first-class pages.`,
   },
