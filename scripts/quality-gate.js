@@ -65,9 +65,9 @@ console.log("internal links: all resolve");
 // Content-depth floors — direct countermeasure to the "Low value content" verdict.
 import path4 from "path";
 const floors = [
-  [/-names-starting-with-/, 190, "letter"],
+  [/-names-starting-with-/, 400, "letter"],
   [/\/guides\/.+\//, 450, "article"],
-  [/^\/(about|contact|privacy|terms)\/$/, 180, "legal"],
+  [/^\/(about|contact|privacy|terms)\/$/, 300, "legal"],
   [/-name-generator\/(male|female|neutral)\/$/, 240, "gender"],
   [/-name-generator\/$/, 200, "hub/race"],  // genre hubs are the low end
 ];
@@ -129,8 +129,8 @@ let indexableCount = 0;
     if (hasNoindex) continue;
     indexableCount++;
     const w = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
-    const floor = /-names-starting-with-/.test(route) ? 190
-      : /^\/(privacy|terms|about|contact)\//.test(route) ? 250 : 300;
+    const floor = /-names-starting-with-/.test(route) ? 400
+      : /^\/(privacy|terms|about|contact)\//.test(route) ? 300 : 300;
     if (w < floor) thinIndexable.push(`${route}: ${w}w < ${floor}`);
   }
 })("dist");
@@ -195,4 +195,45 @@ console.log(`indexable surface: ${indexableCount} pages, all above floor; thin t
     checked++;
   }
   console.log(`letter pages: ${checked} checked, shown count matches description and prose`);
+}
+
+// ---- AdSense approval surface ---------------------------------------------
+// Custom domain + ads.txt + required pages + standard ad code must survive
+// every build. GitHub Pages hosting is fine; a github.io URL, missing legal
+// pages, placeholder copy or idle-deferred ad code are not.
+{
+  const must = {
+    "dist/CNAME": "dndnamer.com",
+    "dist/ads.txt": "google.com, pub-6956651563030013, DIRECT, f08c47fec0942fa0",
+    "dist/privacy/index.html": "Third-party advertising cookies",
+    "dist/about/index.html": "Jude Akpan",
+    "dist/contact/index.html": "mailto:hello@dndnamer.com",
+    "dist/terms/index.html": "Advertising and external links",
+  };
+  for (const [f, needle] of Object.entries(must)) {
+    if (!fs2.existsSync(f) || !fs2.readFileSync(f, "utf8").includes(needle)) {
+      console.error(`GATE: AdSense surface missing ${needle} in ${f}`); process.exit(1);
+    }
+  }
+  const badCopy = /coming soon|open soon|under construction|lorem ipsum|GA4 placeholder|Pinterest tag placeholder/i;
+  let adsPages = 0, toolPages = 0;
+  (function sweep3(d) {
+    for (const e of fs2.readdirSync(d, { withFileTypes: true })) {
+      const p6 = path5.join(d, e.name);
+      if (e.isDirectory()) { sweep3(p6); continue; }
+      if (!e.name.endsWith(".html")) continue;
+      const html = fs2.readFileSync(p6, "utf8");
+      if (badCopy.test(html)) { console.error(`GATE: placeholder/under-construction copy in ${p6}`); process.exit(1); }
+      if (html.includes("pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6956651563030013")) adsPages++;
+      if (p6.includes(`${path5.sep}tools${path5.sep}`)) {
+        toolPages++;
+        const w = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+        if (w < 300) { console.error(`GATE: thin tool page ${p6}: ${w}w < 300`); process.exit(1); }
+        for (const href of ["/about/", "/contact/", "/privacy/", "/terms/"]) {
+          if (!html.includes(`href="${href}"`)) { console.error(`GATE: tool page ${p6} missing ${href}`); process.exit(1); }
+        }
+      }
+    }
+  })("dist");
+  console.log(`adsense surface: custom domain, ads.txt, legal pages, standard ad code on ${adsPages} pages, ${toolPages} tool pages above floor`);
 }
