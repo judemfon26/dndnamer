@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "node build.js",
+    "build:api": "node scripts/build-api.mjs",
     "test:bank": "node scripts/test-bank.mjs"
   },
   "keywords": [],

@@ -13,6 +13,7 @@ import { GENRE_INTROS, ARTICLES } from "./data/articles.js";
 import { CHANGELOG } from "./data/changelog.js";
 import { SEO20 } from "./data/seo20.js";
 import { CLASSES, RACE_CLASS } from "./data/race-class.js";
+import { buildApi } from "./scripts/build-api.mjs";
 
 function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 
@@ -728,23 +729,124 @@ fs.writeFileSync(path.join(OUT,"404.html"), page({
   body: `<p class="lede">The page you asked for does not exist — but the forges are lit.</p><ul class="cards"><li><a href="/dnd-name-generator/"><strong>D&D Name Generator</strong><span>Every race, one hub</span></a></li><li><a href="/elf-name-generator/"><strong>Elf Name Generator</strong><span>Meanings and conventions</span></a></li><li><a href="/tiefling-name-generator/"><strong>Tiefling Name Generator</strong><span>Virtue and infernal names</span></a></li><li><a href="/tools/"><strong>DM Tools</strong><span>NPC, tavern, loot, quest, town</span></a></li><li><a href="/guides/"><strong>Naming Guides</strong><span>Conventions and craft</span></a></li><li><a href="/downloads/"><strong>Free Downloads</strong><span>Printable name packs</span></a></li></ul>`
 }));
 
-// ---------------------------------------------------------------- embed widget
+// ---------------------------------------------------------------- embed widget + API docs (v2)
+// Embed v2 loader is public/embed.js; the widget is a standalone document
+// (lib/embed-widget.html: noindex, no ads, no site chrome) that fetches the
+// requested culture pool from the static API, so a dwarf embed shows dwarf
+// names. V1 always rendered elf names regardless of data-race.
 write("/embed", page({
   title: `Embed a Free Fantasy Name Generator | ${SITE.name}`,
-  desc: `Add a free DnD Namer fantasy name generator to your blog, campaign site or forum with one script tag. Attribution link included.`,
+  desc: `Add a free DnD Namer fantasy name generator to your blog, campaign site or forum with one script tag. Culture, gender, count, theme and picker options. Attribution link included.`,
   canonical: "/embed/", h1: "Embed a Name Generator",
   crumbs: [{href:"/",label:"Home"},{label:"Embed"}],
-  body: `<p class="lede">Put a free fantasy name generator on your campaign blog, worldbuilding site or forum. One script tag, no signup, names generated on DnD Namer with an attribution link back to the full generator.</p>
-<section class="prose"><h2>Copy this snippet</h2><p><code>&lt;script src="https://${SITE.domain}/embed.js" data-race="elf" async&gt;&lt;/script&gt;</code></p>
-<p>Change <code>data-race</code> to any generator slug: elf, dwarf, orc, tiefling, dragonborn, tabaxi, tavern, guild, city and more. The widget is a lightweight iframe with pre-rendered names, a re-roll link to the full generator, and a visible credit line. It loads lazily, reserves its height so your page does not shift, and sets no cookies.</p>
-<h2>Why embed it</h2><p>Readers name a character without leaving your article, and every name follows the documented phonetics of its tradition rather than random syllables. Game masters can drop the tavern or NPC-adjacent generators into session notes; writers can give readers the same naming rules used in the story. Pair it with the free <a href="/downloads/">printable packs</a>, the <a href="/tools/">DM tools</a>, or the <a href="/book/">10,000 Fantasy Names book</a> for the full library.</p>
-<h2>Choosing a generator to embed</h2><p>Match the widget to the article it sits in: elf or dwarf for character creation, tavern and guild for game-master prep, dragon for villain and hoard features, vampire and warlock for dark-fantasy pieces. One widget per article keeps the page fast and the reader focused; link the other traditions in text instead of stacking iframes. Because the names are pre-rendered and the full tool opens on DnD Namer, readers get instant results even on slow connections, and your page keeps its own layout, fonts and advertising exactly as designed.</p><h2>Fair use</h2><p>Keep the attribution link visible and unmodified. Do not wrap the widget in ads, scrape its output at scale, or present the names as your own generator. Unofficial fan tool; not affiliated with Wizards of the Coast.</p></section>`
+  schema: {"@type":"WebApplication",name:"DnD Namer Embed Widget",url:`https://${SITE.domain}/embed/`,applicationCategory:"GameApplication",operatingSystem:"Any",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
+  body: `<p class="lede">Put a free fantasy name generator on your campaign blog, worldbuilding site or forum. One script tag, no signup, names from the documented phonetics of each tradition, with an attribution link back to the full generator. Developers who want the raw pools instead can use the free <a href="/api/">DnD Namer API</a>.</p>
+<section class="prose"><h2>Copy this snippet</h2><pre><code>&lt;script src="https://${SITE.domain}/embed.js"
+        data-culture="elf" data-gender="female" data-count="12" async&gt;&lt;/script&gt;
+&lt;noscript&gt;&lt;a href="https://${SITE.domain}/elf-name-generator/"&gt;Elf Name Generator by DnD Namer&lt;/a&gt;&lt;/noscript&gt;</code></pre>
+<p>Older snippets using <code>data-race</code> keep working unchanged, and now show the culture they asked for. The widget lazy-loads near the viewport, reserves its height so your page does not shift, auto-resizes, sets no cookies and shows no ads. Readers can re-roll, tap a name to copy it, and star names to keep them in their browser. Multiple embeds on one page each keep their own culture and settings.</p>
+<h2>Options</h2>
+<table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th></tr></thead><tbody>
+<tr><td><code>data-culture</code></td><td>Any generator slug: elf, dwarf, orc, tiefling, dragonborn, tabaxi, tavern, guild, city and more. <code>data-race</code> still works.</td><td><code>elf</code></td></tr>
+<tr><td><code>data-gender</code></td><td><code>male</code>, <code>female</code>, <code>neutral</code></td><td><code>neutral</code></td></tr>
+<tr><td><code>data-count</code></td><td>4 to 24 names</td><td><code>12</code></td></tr>
+<tr><td><code>data-theme</code></td><td><code>auto</code>, <code>light</code>, <code>dark</code></td><td><code>auto</code></td></tr>
+<tr><td><code>data-accent</code></td><td>Hex colour such as <code>#7c3aed</code></td><td>DnD Namer amber</td></tr>
+<tr><td><code>data-picker</code></td><td><code>true</code> adds a culture picker</td><td><code>false</code></td></tr>
+</tbody></table>
+<h2>Why embed it</h2><p>Readers name a character without leaving your article, and every name follows the documented phonetics of its tradition rather than random syllables. Game masters can drop the tavern or guild generators into session notes; writers can give readers the same naming rules used in the story. Pair it with the free <a href="/downloads/">printable packs</a>, the <a href="/tools/">DM tools</a>, the <a href="/api/">name API</a>, or the <a href="/book/">10,000 Fantasy Names book</a> for the full library.</p>
+<h2>Choosing a generator to embed</h2><p>Match the widget to the article it sits in: elf or dwarf for character creation, tavern and guild for game-master prep, dragon for villain and hoard features, vampire and warlock for dark-fantasy pieces. One widget per article keeps the page fast and the reader focused; link the other traditions in text instead of stacking iframes. Because the full tool opens on DnD Namer, readers get meanings, conventions and the save bank in one tap, and your page keeps its own layout, fonts and advertising exactly as designed.</p>
+<h2>Fair use</h2><p>Keep the attribution link visible and unmodified. Do not wrap the widget in ads, scrape its output at scale, or present the names as your own generator. Names you generate remain free to use in home campaigns, streamed games, self-published fiction and commercial work. Unofficial fan tool; not affiliated with Wizards of the Coast. Full terms live at <a href="/terms/">/terms/</a>.</p></section>`
 }));
-write("/embed/widget", page({
-  title: `Name Generator Widget | ${SITE.name}`, desc: `Embeddable fantasy name generator widget by DnD Namer.`,
-  canonical: "/embed/widget/", h1: "Fantasy Name Generator", noindex: true, ads: false,
-  body: `<p class="lede">Fresh names from <a href="/" target="_top">DnD Namer</a> — tap through for the full generator, meanings and save bank.</p><ul class="names">${generateSet("elf","neutral","embed",12).map(n=>`<li>${n}</li>`).join("")}</ul><p><a href="/elf-name-generator/" target="_top">Open the full Elf Name Generator</a> · <a href="/book/" target="_top">10,000 Fantasy Names book</a></p>`
-}), { indexable: false });
+write("/embed/widget", fs.readFileSync("lib/embed-widget.html", "utf8"), { indexable: false });
+
+// ---------------------------------------------------------------- API docs
+write("/api", page({
+  title: `DnD Namer API — Free Fantasy Name JSON | ${SITE.name}`,
+  desc: `Free static JSON name pools for every DnD Namer culture, plus an embeddable generator widget. No key, no signup, attribution link required.`,
+  canonical: "/api/", h1: "DnD Namer API and Embed",
+  crumbs: [{href:"/",label:"Home"},{label:"API"}],
+  schema: {"@type":"TechArticle",headline:"DnD Namer API and Embed",author:{"@type":"Organization",name:SITE.name},dateModified:CHANGELOG[0].date},
+  body: `<p class="lede">Free fantasy and RPG name pools as static JSON, plus an embeddable generator widget for blogs, campaign sites, forums and tools. Names follow the documented phonetics of each naming tradition, from elf and tiefling to tavern and guild. API v1 is static JSON with no key and no signup; a visible attribution link is required.</p>
+<section class="prose"><h2>Try it</h2>
+<div class="try">
+  <label>Culture <select id="try-culture"></select></label>
+  <label>Gender <select id="try-gender">
+    <option value="neutral">Neutral</option><option value="female">Female</option>
+    <option value="male">Male</option></select></label>
+  <button id="try-go" type="button">Fetch 5 names</button>
+  <p id="try-out" role="status" aria-live="polite">Pick a culture and fetch a sample.</p>
+</div>
+<h2>Endpoints</h2>
+<table><thead><tr><th>Endpoint</th><th>Returns</th></tr></thead><tbody>
+<tr><td><code>GET /api/v1/index.json</code></td><td>Discovery document: endpoints, fair-use guidance, attribution, licence.</td></tr>
+<tr><td><code>GET /api/v1/cultures.json</code></td><td>Every culture with slug, label, kind, gendered flag, genres, pool sizes and URLs.</td></tr>
+<tr><td><code>GET /api/v1/names/{culture}.json</code></td><td>Pre-generated name pools. Character cultures ship male, female and neutral pools targeting 500 names each. Places ship a neutral pool. Small traditions report their real count rather than padding with duplicates.</td></tr>
+<tr><td><code>GET /api/v1/meanings/{culture}.json</code></td><td>50 curated example names with meaning glosses, for cultures whose <code>meanings_url</code> is set in the catalogue.</td></tr>
+<tr><td><code>GET /api/v1/openapi.json</code></td><td>OpenAPI 3.1 description of the endpoints above.</td></tr>
+</tbody></table>
+<p>There are no query parameters in v1. Fetch a culture file once, cache it, and sample names locally. Unknown slugs return the host 404 page, so check the response status before parsing JSON.</p>
+<h2>Quick start</h2>
+<pre><code>curl https://${SITE.domain}/api/v1/names/elf.json</code></pre>
+<pre><code>const res = await fetch("https://${SITE.domain}/api/v1/names/elf.json");
+if (!res.ok) throw new Error("culture not found");
+const data = await res.json();
+const pool = data.pools.female;
+const name = pool[Math.floor(Math.random() * pool.length)];</code></pre>
+<pre><code>import random, requests
+data = requests.get("https://${SITE.domain}/api/v1/names/tiefling.json", timeout=10).json()
+print(random.choice(data["pools"]["neutral"]))</code></pre>
+<h2>Embed the generator</h2>
+<p>One script tag drops a working generator into an article or campaign page. Readers re-roll, copy and star names without leaving your site, and the credit line links back to the full generator. Full options live on the <a href="/embed/">embed page</a>.</p>
+<pre><code>&lt;script src="https://${SITE.domain}/embed.js"
+        data-culture="elf" data-gender="female" data-count="12" async&gt;&lt;/script&gt;
+&lt;noscript&gt;&lt;a href="https://${SITE.domain}/elf-name-generator/"&gt;Elf Name Generator by DnD Namer&lt;/a&gt;&lt;/noscript&gt;</code></pre>
+<table><thead><tr><th>Attribute</th><th>Values</th><th>Default</th></tr></thead><tbody>
+<tr><td><code>data-culture</code></td><td>Any catalogue slug. <code>data-race</code> still works.</td><td><code>elf</code></td></tr>
+<tr><td><code>data-gender</code></td><td><code>male</code>, <code>female</code>, <code>neutral</code></td><td><code>neutral</code></td></tr>
+<tr><td><code>data-count</code></td><td>4 to 24 names</td><td><code>12</code></td></tr>
+<tr><td><code>data-theme</code></td><td><code>auto</code>, <code>light</code>, <code>dark</code></td><td><code>auto</code></td></tr>
+<tr><td><code>data-accent</code></td><td>Hex colour such as <code>#7c3aed</code></td><td>DnD Namer amber</td></tr>
+<tr><td><code>data-picker</code></td><td><code>true</code> adds a culture picker</td><td><code>false</code></td></tr>
+</tbody></table>
+<p>The widget lazy-loads near the viewport, reserves its height so your page does not shift, auto-resizes, sets no cookies and shows no ads. Multiple embeds on one page each keep their own culture and settings.</p>
+<h2>Attribution and licence</h2>
+<p>Visible credit with a link is required when you use the hosted API or embed: <strong>Names by <a href="/">DnD Namer</a></strong>, linking to the matching generator where practical. Names you generate remain free to use in home campaigns, streamed games, self-published fiction and commercial work. Do not republish the pools wholesale as a competing generator, wrap the widget in ads, or present the names as your own generator. Unofficial fan tool, not affiliated with Wizards of the Coast. Full terms live at <a href="/terms/">/terms/</a>.</p>
+<h2>Fair use and versioning</h2>
+<p>Cache responses and sample locally. Suggested ceiling: 1,000 requests per day per IP, and no polling, since pools refresh with site releases rather than per request. The <code>/api/v1/</code> shape is stable: fields may be added, never removed or renamed inside v1, and pool contents may refresh with a release date stamped in every payload. Breaking changes ship as a new version path with notice on this page. Corrections and integration questions: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>.</p>
+</section>
+<script>
+(function () {
+  var select = document.getElementById("try-culture");
+  var out = document.getElementById("try-out");
+  fetch("v1/cultures.json")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (data) {
+      data.cultures.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c.slug; o.textContent = c.label;
+        select.appendChild(o);
+      });
+    })
+    .catch(function () { out.textContent = "Culture list could not load."; });
+  document.getElementById("try-go").addEventListener("click", function () {
+    var gender = document.getElementById("try-gender").value;
+    fetch("v1/names/" + select.value + ".json")
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var pool = data.pools[gender] || data.pools.neutral;
+        var picks = [];
+        while (picks.length < Math.min(5, pool.length)) {
+          var n = pool[Math.floor(Math.random() * pool.length)];
+          if (picks.indexOf(n) < 0) picks.push(n);
+        }
+        out.textContent = picks.join(" \\u00b7 ");
+      })
+      .catch(function () { out.textContent = "Names could not load for that culture."; });
+  });
+})();
+</script>`
+}));
 
 // ------------------------------------------------------------- sitemap + robots
 const lastmod = CHANGELOG[0].date;
@@ -764,6 +866,10 @@ fs.writeFileSync(path.join(OUT, "sitemap.xml"),
 fs.writeFileSync(path.join(OUT, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: https://${SITE.domain}/sitemap.xml\n`);
 fs.cpSync("public", OUT, { recursive: true });
+
+// Static API v1 JSON pools, generated from the same tables as the pages.
+const apiStats = buildApi(OUT);
+console.log(`api v1: ${apiStats.cultures} cultures, ${apiStats.meanings_files} meanings files, ${apiStats.total_pool_names} pool names, ${apiStats.json_bytes} json bytes`);
 
 console.log(`built ${urls.length} pages -> ${OUT}/`);
 
