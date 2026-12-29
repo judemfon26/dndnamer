@@ -1,0 +1,12 @@
+{
+  "DNDNAMER": {
+    "Title": "DnDNamer — Fantasy Name Generator",
+    "Open": "Open DnDNamer",
+    "OpenHint": "Generate names from 66 cultures plus taverns, guilds, cities, ships and kingdoms.",
+    "Culture": "Culture",
+    "Gender": "Gender",
+    "Count": "Count",
+    "Generate": "Generate names",
+    "Bank": "Campaign name bank"
+  }
+}
