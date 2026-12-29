@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loot Generator — Free, No Signup | DnD Namer</title>
+<meta name="description" content="Generate named magic-item loot with rarity, property, quirk, value, coins, gems and lore. Free, no signup, copy or save to your bank.">
+<meta property="og:title" content="Loot Generator | DnD Namer">
+<meta property="og:description" content="Generate named magic-item loot with rarity, property, quirk, value, coins, gems and lore. Free, no signup, copy or save to your bank.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1530">
+<link rel="stylesheet" href="/tools/assets/tools.css">
+<script src="/tools/assets/tools.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to generator</a>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/tools/">DnD <b>Namer</b> tools</a>
+    <nav class="tools" aria-label="Generators">
+        <a href="/tools/">All tools</a>
+        <a href="/tools/npc.html">NPC</a>
+        <a href="/tools/tavern.html">Tavern</a>
+        <a href="/tools/loot.html" aria-current="page">Loot</a>
+        <a href="/tools/quest.html">Quest hooks</a>
+        <a href="/tools/town.html">Town</a>
+    </nav>
+  </header>
+  <main id="main" data-tool="loot">
+    <div class="hero">
+      <p class="kicker">Free &middot; No signup &middot; Tap, copy, play</p>
+      <h1><span class="gold">Loot</span> Generator</h1>
+      <p class="lede">Named items with a property, a quirk and a past — plus the coins and gems around them.</p>
+      <hr class="rule">
+    </div>
+    <section class="panel" aria-label="Loot Generator controls">
+      <div class="controls">
+          <div class="field">
+            <label for="tier">Rarity</label>
+            <select id="tier" data-opt="tier">
+              <option value="any">Any rarity</option>
+              <option value="common">Common</option>
+              <option value="uncommon">Uncommon</option>
+              <option value="rare">Rare</option>
+              <option value="legendary">Legendary</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="type">Item type</label>
+            <select id="type" data-opt="type">
+              <option value="any">Any type</option>
+              <option value="weapon">Weapon</option>
+              <option value="armor">Armour & gear</option>
+              <option value="wondrous">Wondrous item</option>
+              <option value="jewellery">Jewellery</option>
+            </select>
+          </div>
+          <div class="field">
+            <label aria-hidden="true">&nbsp;</label>
+            <button type="button" class="btn primary" id="generate">Generate</button>
+          </div>
+      </div>
+      <div class="result" id="result" aria-label="Generated result">
+        <p>Generating&hellip; (If this stays, JavaScript is off — these tools need it.)</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Copy card</button>
+        <button type="button" class="btn" id="save">Save to bank</button>
+        <button type="button" class="btn" id="print">Print card</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How to use it at the table</h2>
+      <p>Match rarity to your party's level, then generate. The quirk is deliberate: a small cost or habit makes an item feel owned, not issued. Values are a starting point for your economy, not a price list.</p>
+    </section>
+    <section class="saved" aria-labelledby="saved-h">
+      <h2 id="saved-h">Your saved bank</h2>
+      <p class="hint">Saved cards live in this browser only (localStorage) — nothing is uploaded. Export before clearing browser data.</p>
+      <div class="actions">
+        <button type="button" class="btn small" id="export-saved">Export bank (.txt)</button>
+        <button type="button" class="btn small danger" id="clear-saved">Clear bank</button>
+      </div>
+      <ul class="saved-list" id="saved-list"></ul>
+    </section>
+  </main>
+  <footer class="site">
+    <p>DnD Namer tools — original generators for fantasy tabletop games. Not affiliated with Wizards of the Coast.</p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavern Generator — Free, No Signup | DnD Namer</title>
+<meta name="description" content="Generate a fantasy tavern with a name, keeper, house specialty, rooms, a bar rumor and tonight's trouble. Free, no signup, copy or save.">
+<meta property="og:title" content="Tavern Generator | DnD Namer">
+<meta property="og:description" content="Generate a fantasy tavern with a name, keeper, house specialty, rooms, a bar rumor and tonight's trouble. Free, no signup, copy or save.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1530">
+<link rel="stylesheet" href="/tools/assets/tools.css">
+<script src="/tools/assets/tools.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to generator</a>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/tools/">DnD <b>Namer</b> tools</a>
+    <nav class="tools" aria-label="Generators">
+        <a href="/tools/">All tools</a>
+        <a href="/tools/npc.html">NPC</a>
+        <a href="/tools/tavern.html" aria-current="page">Tavern</a>
+        <a href="/tools/loot.html">Loot</a>
+        <a href="/tools/quest.html">Quest hooks</a>
+        <a href="/tools/town.html">Town</a>
+    </nav>
+  </header>
+  <main id="main" data-tool="tavern">
+    <div class="hero">
+      <p class="kicker">Free &middot; No signup &middot; Tap, copy, play</p>
+      <h1>Tavern Generator</h1>
+      <p class="lede">A name over the door, a keeper with a past, something good in the pot — and a rumor worth following.</p>
+      <hr class="rule">
+    </div>
+    <section class="panel" aria-label="Tavern Generator controls">
+      <div class="controls">
+          <div class="field">
+            <label for="style">Style</label>
+            <select id="style" data-opt="style">
+              <option value="any">Any style</option>
+              <option value="cozy">Cozy</option>
+              <option value="rough">Rough</option>
+              <option value="fancy">Fancy</option>
+              <option value="spooky">Spooky</option>
+              <option value="sailor">Sailor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="keeper">Keeper ancestry</label>
+            <select id="keeper" data-opt="keeper">
+              <option value="any">Any ancestry</option>
+              <option value="human">Human</option>
+              <option value="elf">Elf</option>
+              <option value="dwarf">Dwarf</option>
+              <option value="halfling">Halfling</option>
+              <option value="tiefling">Tiefling</option>
+              <option value="orc">Orc</option>
+              <option value="gnome">Gnome</option>
+              <option value="dragonborn">Dragonborn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label aria-hidden="true">&nbsp;</label>
+            <button type="button" class="btn primary" id="generate">Generate</button>
+          </div>
+      </div>
+      <div class="result" id="result" aria-label="Generated result">
+        <p>Generating&hellip; (If this stays, JavaScript is off — these tools need it.)</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Copy card</button>
+        <button type="button" class="btn" id="save">Save to bank</button>
+        <button type="button" class="btn" id="print">Print card</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How to use it at the table</h2>
+      <p>Choose a style to set the room's mood, then generate. Use the rumor as a hook and tonight's trouble as a reason the party cannot just sleep and leave.</p>
+    </section>
+    <section class="saved" aria-labelledby="saved-h">
+      <h2 id="saved-h">Your saved bank</h2>
+      <p class="hint">Saved cards live in this browser only (localStorage) — nothing is uploaded. Export before clearing browser data.</p>
+      <div class="actions">
+        <button type="button" class="btn small" id="export-saved">Export bank (.txt)</button>
+        <button type="button" class="btn small danger" id="clear-saved">Clear bank</button>
+      </div>
+      <ul class="saved-list" id="saved-list"></ul>
+    </section>
+  </main>
+  <footer class="site">
+    <p>DnD Namer tools — original generators for fantasy tabletop games. Not affiliated with Wizards of the Coast.</p>
+  </footer>
+</div>
+</body>
+</html>

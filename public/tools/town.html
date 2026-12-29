@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Town Generator — Free, No Signup | DnD Namer</title>
+<meta name="description" content="Generate a fantasy town with name, ruler, industry, landmark, custom, shops, a current problem and a rumor. Free, no signup, copy or save.">
+<meta property="og:title" content="Town Generator | DnD Namer">
+<meta property="og:description" content="Generate a fantasy town with name, ruler, industry, landmark, custom, shops, a current problem and a rumor. Free, no signup, copy or save.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1530">
+<link rel="stylesheet" href="/tools/assets/tools.css">
+<script src="/tools/assets/tools.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to generator</a>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/tools/">DnD <b>Namer</b> tools</a>
+    <nav class="tools" aria-label="Generators">
+        <a href="/tools/">All tools</a>
+        <a href="/tools/npc.html">NPC</a>
+        <a href="/tools/tavern.html">Tavern</a>
+        <a href="/tools/loot.html">Loot</a>
+        <a href="/tools/quest.html">Quest hooks</a>
+        <a href="/tools/town.html" aria-current="page">Town</a>
+    </nav>
+  </header>
+  <main id="main" data-tool="town">
+    <div class="hero">
+      <p class="kicker">Free &middot; No signup &middot; Tap, copy, play</p>
+      <h1>Town Generator</h1>
+      <p class="lede">A name, a ruler, a landmark, a custom nobody explains — and a problem with the party's name on it.</p>
+      <hr class="rule">
+    </div>
+    <section class="panel" aria-label="Town Generator controls">
+      <div class="controls">
+          <div class="field">
+            <label for="size">Size</label>
+            <select id="size" data-opt="size">
+              <option value="any">Any size</option>
+              <option value="hamlet">Hamlet</option>
+              <option value="village">Village</option>
+              <option value="town">Town</option>
+              <option value="city">City</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="terrain">Terrain</label>
+            <select id="terrain" data-opt="terrain">
+              <option value="any">Any terrain</option>
+              <option value="river">River</option>
+              <option value="coast">Coast</option>
+              <option value="forest">Forest</option>
+              <option value="hills">Hills</option>
+              <option value="plains">Plains</option>
+              <option value="mountains">Mountains</option>
+              <option value="marsh">Marsh</option>
+            </select>
+          </div>
+          <div class="field">
+            <label aria-hidden="true">&nbsp;</label>
+            <button type="button" class="btn primary" id="generate">Generate</button>
+          </div>
+      </div>
+      <div class="result" id="result" aria-label="Generated result">
+        <p>Generating&hellip; (If this stays, JavaScript is off — these tools need it.)</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Copy card</button>
+        <button type="button" class="btn" id="save">Save to bank</button>
+        <button type="button" class="btn" id="print">Print card</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How to use it at the table</h2>
+      <p>Generate a town, then anchor your next session on two things: the landmark (where scenes happen) and the current problem (why the party is needed). The custom is free flavour — use it once and players will quote it back.</p>
+    </section>
+    <section class="saved" aria-labelledby="saved-h">
+      <h2 id="saved-h">Your saved bank</h2>
+      <p class="hint">Saved cards live in this browser only (localStorage) — nothing is uploaded. Export before clearing browser data.</p>
+      <div class="actions">
+        <button type="button" class="btn small" id="export-saved">Export bank (.txt)</button>
+        <button type="button" class="btn small danger" id="clear-saved">Clear bank</button>
+      </div>
+      <ul class="saved-list" id="saved-list"></ul>
+    </section>
+  </main>
+  <footer class="site">
+    <p>DnD Namer tools — original generators for fantasy tabletop games. Not affiliated with Wizards of the Coast.</p>
+  </footer>
+</div>
+</body>
+</html>

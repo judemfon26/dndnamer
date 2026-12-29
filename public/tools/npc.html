@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NPC Card Generator — Free, No Signup | DnD Namer</title>
+<meta name="description" content="Generate a table-ready NPC card in one tap: name, personality, want, secret, mannerism and a line of dialogue. Free, no signup, copy or save to your bank.">
+<meta property="og:title" content="NPC Card Generator | DnD Namer">
+<meta property="og:description" content="Generate a table-ready NPC card in one tap: name, personality, want, secret, mannerism and a line of dialogue. Free, no signup, copy or save to your bank.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1530">
+<link rel="stylesheet" href="/tools/assets/tools.css">
+<script src="/tools/assets/tools.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to generator</a>
+<div class="wrap">
+  <header class="site">
+    <a class="brand" href="/tools/">DnD <b>Namer</b> tools</a>
+    <nav class="tools" aria-label="Generators">
+        <a href="/tools/">All tools</a>
+        <a href="/tools/npc.html" aria-current="page">NPC</a>
+        <a href="/tools/tavern.html">Tavern</a>
+        <a href="/tools/loot.html">Loot</a>
+        <a href="/tools/quest.html">Quest hooks</a>
+        <a href="/tools/town.html">Town</a>
+    </nav>
+  </header>
+  <main id="main" data-tool="npc">
+    <div class="hero">
+      <p class="kicker">Free &middot; No signup &middot; Tap, copy, play</p>
+      <h1><span class="gold">NPC</span> Card Generator</h1>
+      <p class="lede">One tap, a person your players will remember: name, want, secret, mannerism — and the first thing they say.</p>
+      <hr class="rule">
+    </div>
+    <section class="panel" aria-label="NPC Card Generator controls">
+      <div class="controls">
+          <div class="field">
+            <label for="ancestry">Ancestry</label>
+            <select id="ancestry" data-opt="ancestry">
+              <option value="any">Any ancestry</option>
+              <option value="human">Human</option>
+              <option value="elf">Elf</option>
+              <option value="dwarf">Dwarf</option>
+              <option value="halfling">Halfling</option>
+              <option value="tiefling">Tiefling</option>
+              <option value="orc">Orc</option>
+              <option value="gnome">Gnome</option>
+              <option value="dragonborn">Dragonborn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="role">Role</label>
+            <select id="role" data-opt="role">
+              <option value="any">Any role</option>
+              <option value="innkeeper">Innkeeper</option>
+              <option value="blacksmith">Blacksmith</option>
+              <option value="herbalist">Herbalist</option>
+              <option value="town guard">Town Guard</option>
+              <option value="merchant">Merchant</option>
+              <option value="priest">Priest</option>
+              <option value="bard">Bard</option>
+              <option value="farmer">Farmer</option>
+              <option value="scribe">Scribe</option>
+              <option value="hunter">Hunter</option>
+              <option value="smuggler">Smuggler</option>
+              <option value="librarian">Librarian</option>
+              <option value="locksmith">Locksmith</option>
+              <option value="gravedigger">Gravedigger</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vibe">Age</label>
+            <select id="vibe" data-opt="vibe">
+              <option value="any">Any age</option>
+              <option value="young">Young adult</option>
+              <option value="adult">In their prime</option>
+              <option value="elder">Elder</option>
+            </select>
+          </div>
+          <div class="field">
+            <label aria-hidden="true">&nbsp;</label>
+            <button type="button" class="btn primary" id="generate">Generate</button>
+          </div>
+      </div>
+      <div class="result" id="result" aria-label="Generated result">
+        <p>Generating&hellip; (If this stays, JavaScript is off — these tools need it.)</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="copy">Copy card</button>
+        <button type="button" class="btn" id="save">Save to bank</button>
+        <button type="button" class="btn" id="print">Print card</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+    <section class="how" aria-labelledby="how-h">
+      <h2 id="how-h">How to use it at the table</h2>
+      <p>Pick an ancestry and role (or leave both on Any), tap Generate, then copy the card into your notes or save it to your bank in this browser. The secret and the want are the engine: play the want in the open, let the secret leak when the party earns it.</p>
+    </section>
+    <section class="saved" aria-labelledby="saved-h">
+      <h2 id="saved-h">Your saved bank</h2>
+      <p class="hint">Saved cards live in this browser only (localStorage) — nothing is uploaded. Export before clearing browser data.</p>
+      <div class="actions">
+        <button type="button" class="btn small" id="export-saved">Export bank (.txt)</button>
+        <button type="button" class="btn small danger" id="clear-saved">Clear bank</button>
+      </div>
+      <ul class="saved-list" id="saved-list"></ul>
+    </section>
+  </main>
+  <footer class="site">
+    <p>DnD Namer tools — original generators for fantasy tabletop games. Not affiliated with Wizards of the Coast.</p>
+  </footer>
+</div>
+</body>
+</html>
