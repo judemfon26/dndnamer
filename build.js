@@ -338,13 +338,13 @@ ${ARTICLES.filter(x => x.slug !== a.slug).map(x => `<li><a href="/guides/${x.slu
 }
 write("/guides", page({
   title: `Character Naming Guides — Conventions, Craft & Method | ${SITE.name}`,
-  desc: `Practical guides to fantasy naming: how to name a D&D character, elvish and orcish conventions explained, and how to use name generators well.`,
+  desc: `Twelve practical guides to fantasy naming: characters, villains, surnames, pronunciation, parties, taverns, tiefling virtue names, elf subraces and NPCs on the fly.`,
   canonical: "/guides/", h1: "Character Naming Guides",
   crumbs: [{ href: "/", label: "Home" }, { label: "Guides" }],
   body: `<p class="lede">The generators on this site produce the raw material; these guides cover the craft — where each naming tradition comes from, what its rules actually are, and how to turn generated candidates into names your table will still love at level 12.</p>
 <ul class="cards">${ARTICLES.map(a => `<li><a href="/guides/${a.slug}/"><strong>${a.title.split(":")[0].split("(")[0].trim()}</strong><span>${a.desc.split(" — ")[0].split(". ")[0]}</span></a></li>`).join("")}</ul>
-<section class="prose"><h2>Why conventions matter</h2>
-<p>The four guides above go deep on the questions players and writers actually ask. Start with the character-naming method if you're building a character tonight; read the elvish or orcish conventions if you want to understand a tradition well enough to invent names by hand; and read the worldbuilder's method if you're naming a whole cast and want them to sound like they come from the same place.</p>
+<section class="prose"><h2>Where to start</h2>
+<p>The twelve guides above go deep on the questions players, game masters and writers actually ask. Start with the character-naming method if you're building a character tonight; read the elvish, orcish, tiefling or elf-subrace conventions if you want to understand a tradition well enough to invent names by hand; and read the villain, party, surname, tavern and NPC guides if you're naming a whole cast, house or settlement and want them to sound like they come from the same place. The pronunciation guide settles table arguments before they start, and the worldbuilder's method ties the whole system together.</p>
 <h2>Why conventions matter</h2>
 <p>Random syllables can sound fantasy-ish, but real naming traditions have internal logic — elvish flows because Tolkien built it from meaningful roots, dwarf names bite because they descend from a Norse catalogue of dwarves, orc names growl because their register was engineered to. Every generator here documents its tradition's rules on the page, so you can take the generated name or use the rules to build your own. These guides go deeper on the most-asked questions.</p></section>`,
 }));
