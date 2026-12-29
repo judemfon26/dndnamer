@@ -1,28 +1,26 @@
-# Deploy
+# Deploy — dndnamer.com
 
-## 1. Configure
+Actual production route: **GitHub Pages** via `.github/workflows/deploy.yml`.
+Every push to `main` runs `node build.js` and deploys `dist/` to GitHub Pages.
+The build writes `dist/CNAME` (`dndnamer.com`), `dist/.nojekyll`, `ads.txt`,
+sitemaps and robots.txt. Domain registration/DNS is at Namecheap; the apex/www
+records must point at GitHub Pages (verify in repo Settings → Pages → Custom domain).
+Cloudflare Pages / wrangler is NOT the live route — do not deploy there.
+
+## Local build and verify
 ```
-node configure.js yourdomain.com ca-pub-XXXXXXXXXXXXXXXX
-npm run build
+npm run build          # writes dist/ (771 indexable pages at last integration)
+node scripts/quality-gate.js
 ```
 
-## 2. Ship to Cloudflare Pages (free)
-```
-npx wrangler login                       # opens browser, Jude approves
-npx wrangler pages project create namegen --production-branch main
-npx wrangler pages deploy dist --project-name namegen
-```
+## Config placeholders (lib/template.js → SITE)
+- `adsenseClient` — live ca-pub ID already set.
+- `ga4Id` — empty = no GA4 tag loaded. Set `G-XXXXXXXXXX` to activate.
+- `pinterestTagId` — empty = no Pinterest tag. Set to activate.
+- `bookAsinPaperback` / `bookAsinEbook` — empty = /book/ shows "coming soon".
+  Set the ASIN when the KDP listing is live; the Amazon buy link appears automatically.
 
-## 3. Point the domain
-Cloudflare dash -> Pages -> namegen -> Custom domains -> add the apex + www.
-If the domain is registered elsewhere, move nameservers to Cloudflare (free).
-
-## 4. Google Search Console  (THE step that decides whether this earns anything)
-- Add the property, verify via the DNS TXT record Cloudflare can set
-- Submit https://yourdomain.com/sitemap.xml
-- Request indexing on the homepage + 3-4 top pages to prime the crawl
-
-## 5. AdSense
-Account is already approved, so: AdSense -> Sites -> Add site -> yourdomain.com.
-The ad code is already in every page once configure.js has the ca-pub ID.
-Use Auto Ads at first, then hand-place once you see which pages get traffic.
+## After a deploy
+- Search Console: submit https://dndnamer.com/sitemap.xml, request indexing on
+  /, /book/, /downloads/, /tools/ and top generator pages.
+- Pinterest: claim dndnamer.com, validate Rich Pins.
