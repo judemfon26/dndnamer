@@ -109,7 +109,7 @@ console.log(`editorial present for all ${Object.keys(ALL_RACES).length} races`);
 // while 89% of pages were templated variations. Thin tiers must stay noindexed
 // and out of the sitemap; everything Google IS asked to judge must be deep.
 import path5 from "path";
-const sitemapXml = fs2.readFileSync("dist/sitemap-0.xml", "utf8");
+const sitemapXml = ["generators","guides","tools","pages"].map(n=>fs2.readFileSync(`dist/sitemap-${n}.xml`,"utf8")).join("\n");
 if (/\/(male|female|neutral)\//.test(sitemapXml)) {
   console.error("GATE: gender variation URLs found in sitemap — they must be excluded");
   process.exit(1);
