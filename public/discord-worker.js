@@ -4306,6 +4306,14 @@ const __worker = {
     if (request.method === "GET" && url.pathname === "/") {
       return json({ service: "DnDNamer Discord interactions", site: "https://dndnamer.com", commands: ["/name", "/npc", "/tavern", "/guild", "/city", "/ship", "/kingdom", "/cultures", "/bank", "/about"] });
     }
+    if (request.method === "POST" && url.pathname === "/register") {
+      const token = request.headers.get("x-bot-token");
+      if (!token) return json({ error: "missing token" }, 400);
+      const commands = await (await fetch("https://dndnamer.com/discord-commands.json")).json();
+      const r = await fetch("https://discord.com/api/v10/applications/1587605022500458519/commands", { method: "PUT", headers: { authorization: "Bot " + token.trim(), "content-type": "application/json" }, body: JSON.stringify(commands) });
+      return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json", "access-control-allow-origin": "https://dndnamer.com" } });
+    }
+    if (request.method === "OPTIONS" && url.pathname === "/register") return new Response(null, { headers: { "access-control-allow-origin": "https://dndnamer.com", "access-control-allow-headers": "x-bot-token", "access-control-allow-methods": "POST" } });
     if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
     const body = await request.text();
     const ok = await verifySignature(
