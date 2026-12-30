@@ -7,6 +7,7 @@
     "Gender": "Gender",
     "Count": "Count",
     "Generate": "Generate names",
-    "Bank": "Campaign name bank"
+    "Bank": "Campaign name bank",
+    "PersonalBank": "Personal name bank"
   }
 }

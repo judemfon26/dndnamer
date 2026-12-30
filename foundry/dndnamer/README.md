@@ -1,12 +1,13 @@
-# DnD Namer — Fantasy Name Generator (Foundry VTT Module v0.2.0)
+# DnD Namer — Fantasy Name Generator (Foundry VTT Module v0.3.0)
 
-Generate fantasy names inside Foundry VTT from each tradition's documented phonetics: **73 character traditions** (Elf, High Elf, Wood Elf, Dwarf, Orc, Tiefling, Dragonborn, Human, Rogue, Cleric, Druid, Deity, and more) plus **16 place and item generators** (Tavern, Guild, City, Ship, Kingdom, Village, Dungeon, Castle, Forest, Mountain, Island, Temple, River, Magic Item, Fantasy World, and Fantasy Shop).
+Native **ApplicationV2** module for Foundry VTT (**V12, V13, and V14**). Generate fantasy names inside Foundry from each tradition's documented phonetics: **73 character traditions** (Elf, High Elf, Wood Elf, Dwarf, Orc, Tiefling, Dragonborn, Human, Rogue, Cleric, Druid, Deity, and more) plus **16 place and item generators** (Tavern, Guild, City, Ship, Kingdom, Village, Dungeon, Castle, Forest, Mountain, Island, Temple, River, Magic Item, Fantasy World, and Fantasy Shop).
 
-Save names to a world campaign bank, copy them, or drop them straight into Actors, Journals, and chat.
+- **GMs** save favourites to the shared **world campaign name bank** and can create Actors, Journals, or post to chat.
+- **Players** save favourites to their own **client personal name bank** (no GM-permission errors) and can copy names or post to chat; Actor and Journal buttons only display for users with permission to create them.
 
 ## Install
 
-In Foundry VTT, open **Add-on Modules → Install Module** and paste the manifest URL:
+In Foundry VTT (V12–V14), open **Add-on Modules → Install Module** and paste the manifest URL:
 
 ```
 https://dndnamer.com/foundry/module.json
