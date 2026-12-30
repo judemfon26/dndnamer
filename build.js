@@ -579,11 +579,11 @@ write("", page({
 // ---------------------------------------------------------------- book + downloads
 write("/book", page({mailerLite:true,
   title: `10,000 Fantasy Names — The DnD Namer Book | ${SITE.name}`,
-  desc: `10,000 fantasy names for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms — 40 chapters with naming rules and QR links to free generators. Now on Amazon in paperback and Kindle ebook.`,
+  desc: `10,000 fantasy names for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms — 40 chapters with naming rules and QR links to free generators. Now on Amazon as a Kindle ebook, with a paperback edition.`,
   canonical: "/book/", h1: "10,000 Fantasy Names",
   crumbs: [{href:"/",label:"Home"},{label:"The Book"}],
   schema: {"@context":"https://schema.org","@type":"Book",name:"10,000 Fantasy Names",alternateName:"The Name Generator Book for Tabletop RPG Characters, NPCs, Taverns, Guilds, Cities and Kingdoms",isbn:"9798158679759",inLanguage:"en",author:{"@type":"Organization",name:SITE.name},publisher:{"@id":`https://${SITE.domain}/#organization`},bookFormat:"https://schema.org/Paperback",numberOfPages:270,offers:[{"@type":"Offer",price:"19.99",priceCurrency:"USD",url:`https://www.amazon.com/dp/${SITE.bookAsinPaperback}`},{"@type":"Offer",price:"9.99",priceCurrency:"USD",url:`https://www.amazon.com/dp/${SITE.bookAsinEbook}`}]},
-  body: `<p class="lede"><strong>Now on Amazon</strong> — paperback and Kindle ebook. The name generator book for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms.</p>
+  body: `<p class="lede"><strong>Now on Amazon</strong> — Kindle ebook, with a paperback edition. The name generator book for tabletop RPG characters, NPCs, taverns, guilds, cities and kingdoms.</p>
 <section class="prose"><h2>What is inside</h2>
 <p>Exactly 10,000 counted names across 40 chapters of 250: peoples, callings, cultures, and places and powers. Every chapter carries a naming-rules box, pronunciation and meaning glosses, and a QR code linking back to the matching free generator on this site, so the book and the tools work as one system at the table.</p>
 <p>Bonus back matter, excluded from the count: 300 epithets, a family-name combiner, a d100 index and a session tracker.</p>
