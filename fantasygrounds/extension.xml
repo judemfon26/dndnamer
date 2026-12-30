@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<root version="3.3" release="1">
+  <properties>
+    <name>Feature: DnD Namer — Fantasy Name Generator</name>
+    <version>1.0.0</version>
+    <author>Jude Akpan (DnD Namer)</author>
+    <description>Generate authentic fantasy and RPG names across 89 documented traditions directly in chat (/dndname, /dndpost, /dndlist). 100% offline, CoreRPG compatible.</description>
+    <ruleset>
+      <name>CoreRPG</name>
+    </ruleset>
+  </properties>
+  <announcement text="DnD Namer v1.0.0 loaded (89 traditions) — type /dndname elf or /dndhelp in chat." font="emotefont" />
+  <base>
+    <script name="DnDNamer" file="scripts/dndnamer.lua" />
+  </base>
+</root>
