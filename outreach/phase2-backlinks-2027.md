@@ -2,7 +2,20 @@
 
 Updated **2026-12-30** for **89 naming traditions** (73 character cultures + 16 place/item generators), **33,437 measured names**, **Foundry VTT v0.2.0**, and the **Discord Bot** (with live KV `/bank`).
 
-> **Zero-duplication note:** Verified on 2026-12-30 that `dndnamer` had **0** existing listings on `foundryvtt.com`, `top.gg`, `discordbotlist.com`, or `discords.com`. Spread Reddit/HN/forum posts across **7–10 days** (never drop all links in one evening).
+> **Zero-duplication ledger (verified 2026-12-30 via Gmail `judemfon26@gmail.com` + Top.gg + DiscordBotList + Discords.com + GitHub):**
+> - **Top.gg:** Already submitted (`1587605022500458519`), updated in place on 2026-12-30 (`in review`, 89 traditions, `/bank`, GitHub URL, 7 categories, Free + Web Interface).
+> - **DiscordBotList:** Checked 2026-12-30 (`0` existing bots) — blocked by DiscordBotList's **75-server Discord Verified Bot** requirement; revisit once DnD Namer reaches 75 servers.
+> - **Discords.com:** Checked 2026-12-30 (`0` existing listing) — `/bots/api/auth/callback` currently returning HTTP 504 Gateway Time-out on their backend; revisit later once Discords.com fixes `/bots`.
+> - **Discord Developer Portal polish:** Brand-matched `512×512` avatar ready at `public/og/dndnamer-icon-512.png` (App Icon, Bot Avatar, and Description are currently blank on Discord).
+> - **Foundry VTT official directory:** Skipped (no licensed Foundry account); `v0.2.0` manifest install live at `https://dndnamer.com/foundry/module.json`.
+> - **Fantasy Grounds Forge:** Crafter application submitted 2026-12-30 (`pending-approval`, account `Dndnamer`, ID `774404`).
+> - **GitHub Distribution:** `judemfon26/dndnamer` updated with homepage + 11 topics; PR opened on `flamableconcrete/awesome-dnd` (`https://github.com/flamableconcrete/awesome-dnd/pull/152`).
+> - **Email Outreach Already Sent (23 contacts — DO NOT re-pitch!):**
+>   - *Actionable Replies & Follow-Ups (3):* **Obsidian Portal** (Bianca offered social share; Jude sent copy Dec 30 10:11 AM — waiting to publish), **SmiteWorks / Fantasy Grounds** (Forge Crafter application submitted Dec 30), **Kobold Press** (`#110259`, invited to Kobold Connection; replied Dec 30 12:39 PM asking AC for the missing application URL).
+>   - *Auto-Ack / Pending Human Reply (4):* **ProWritingAid**, **Owlbear Rodeo** (`support@owlbear.rodeo`), **itch.io** (`#438357`), **MCDM Productions**.
+>   - *Declined (1):* **Inkarnate** (Featurebase chat bot does not accept external tool listings).
+>   - *Sent Dec 29–30, Awaiting First Reply (15):* **Talewrite**, **Sly Flourish**, **Gnome Stew**, **Black Citadel RPG**, **Reedsy**, **Behind the Name**, **World Anvil**, **Kanka**, **Azgaar**, **Watabou**, **Chronica**, **Roll20** (`licensing@roll20.net`), **Goodman Games**, **Dice Geeks** (`matt@dicegeeks.com`, Dec 30 12:43 PM), **Tabletop Bellhop** (`questions@tabletopbellhop.com`, Dec 30 12:43 PM).
+> - Spread Reddit/HN/forum posts across **7–10 days** (never drop all links in one evening).
 
 ---
 
@@ -134,9 +147,11 @@ Submit at: **https://foundryvtt.com/packages/submit** (or Creator Dashboard → 
 
 ---
 
-## 4. TTRPG Newsletter & Blog Pitch Email (5 Lines, High Reply Rate)
+## 4. TTRPG Newsletter & Blog Pitch Email (Untouched Targets Only!)
 
-**Targets:** Sly Flourish (`mike@slyflourish.com`), EN World News Tips (`news@enworld.org`), GeekNative, Gnome Stew, Tabletop Bellhop, World Anvil community blog.
+> **DO NOT re-email** Sly Flourish, Gnome Stew, World Anvil, Kanka, Reedsy, ProWritingAid, Behind the Name, Black Citadel RPG, Talewrite, Azgaar, Watabou, Chronica, Owlbear Rodeo, Kobold Press, Goodman Games, MCDM, Obsidian Portal, Dice Geeks, or Tabletop Bellhop — all 23 were already pitched Dec 29–30.
+
+**Fresh, untouched targets:** Geek Native (contact form `https://www.geeknative.com/about/#contact`), EN World (`https://www.enworld.org`), Tribality, LegendKeeper Discord, Dungeon Solvers.
 
 **Subject:** Free CC BY 4.0 data study + chart: The Sound of Fantasy Names (33,437 names across 89 RPG traditions)
 
