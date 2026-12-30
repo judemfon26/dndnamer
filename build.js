@@ -12,7 +12,10 @@ import { page, SITE } from "./lib/template.js";
 import { EDITORIAL } from "./data/editorial.js";
 import { GENRE_INTROS, ARTICLES } from "./data/articles.js";
 import { CHANGELOG } from "./data/changelog.js";
-import { SEO20 } from "./data/seo20.js";
+import { SEO20 as SEO20_BASE } from "./data/seo20.js";
+import { SEO_NEXT20 } from "./data/seo-next20.js";
+import { ARTICLE_EXPANSIONS } from "./data/articles-expansion.js";
+const SEO20={...SEO20_BASE,...SEO_NEXT20};
 import { CLASSES, RACE_CLASS } from "./data/race-class.js";
 import { buildApi } from "./scripts/build-api.mjs";
 import { buildFoundry } from "./scripts/build-foundry.mjs";
@@ -237,7 +240,7 @@ for (const [key, R] of Object.entries(RACES)) {
     desc: R.sep
       ? `Free ${R.label.toLowerCase()} name generator with meanings and conventions. Create ${R.label.toLowerCase()} names like ${R.seeds.slice(0,3).join(", ")} for D&D, RPGs and fantasy worldbuilding. No signup.`
       : `Free ${R.label.toLowerCase()} name generator with male, female and neutral names like ${R.seeds.slice(0,3).join(", ")}. Built on real ${R.label.toLowerCase()} naming conventions for D&D and fantasy. No signup.`,
-    canonical: `/${s}-name-generator/`, ogImage: SEO20[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
+    canonical: `/${s}-name-generator/`, ogImage: SEO20_BASE[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
     h1: `${R.label} Name Generator`,
     crumbs,
     schema: seoSchema(s, R) || { "@context":"https://schema.org","@type":"WebApplication",
@@ -450,7 +453,7 @@ for (const a of ARTICLES) {
       author: { "@type": "Organization", name: SITE.name, url: `https://${SITE.domain}/about/` },
       publisher: { "@id": `https://${SITE.domain}/#organization` },
       dateModified: CHANGELOG[0].date },
-    body: `<section class="prose">${a.body}</section>
+    body: `<section class="prose">${ARTICLE_EXPANSIONS[a.slug] ? a.body.replace("<h2>"+ARTICLE_EXPANSIONS[a.slug].insertBefore, ARTICLE_EXPANSIONS[a.slug].html + "<h2>"+ARTICLE_EXPANSIONS[a.slug].insertBefore) : a.body}</section>
 <section class="related"><h2>More guides</h2><ul class="links">
 ${ARTICLES.filter(x => x.slug !== a.slug).map(x => `<li><a href="/guides/${x.slug}/">${x.title.split(":")[0].split("(")[0].trim()}</a></li>`).join("")}
 </ul></section>
