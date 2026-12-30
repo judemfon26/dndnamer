@@ -173,6 +173,9 @@ footer .updated{margin:.2rem 0 0;font-size:.8rem;opacity:.9}
 /* Book funnel: reserved height = no CLS; quiet, after-value, dismissible sticky */
 .book-banner{min-height:118px;background:color-mix(in srgb,var(--acc,#e0651f) 7%,transparent)}
 .book-banner p{margin:.35rem 0}
+.gumroad-cta{border:1px solid var(--acc,#e0651f);border-radius:12px;padding:1rem 1.25rem;margin:1.5rem 0;background:color-mix(in srgb,var(--acc,#e0651f) 6%,transparent)}
+.gumroad-cta h2{margin-top:0}
+.gm-promo{font-size:.86rem;font-weight:700;color:var(--acc-text,#92400E);margin:.4rem 0}
 .book-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
 .book-buy{display:inline-block;padding:.55rem 1rem;border-radius:999px;background:var(--acc,#e0651f);color:#fff!important;font-weight:800;text-decoration:none}
 .book-buy.secondary{background:transparent;color:inherit!important;border:1px solid currentColor}

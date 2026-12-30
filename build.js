@@ -185,6 +185,9 @@ const amazonUrl = (asin, placement) => {
   const tag = SITE.amazonAssociateTagUS;
   return `https://www.amazon.com/dp/${asin}?utm_source=dndnamer&utm_medium=book_banner&utm_campaign=10000_fantasy_names&utm_content=${placement}${tag ? `&tag=${tag}` : ""}`;
 };
+const gumroadUrl = (placement) =>
+  `https://judemfon.gumroad.com/l/dndnamer-printable-pack?utm_source=dndnamer&utm_medium=cta&utm_campaign=printable_pack&utm_content=${placement}`;
+const gumroadPromoLine = `<p class="gm-promo" data-until="2027-01-02T07:59:59Z">New Year Sale: 35% off the 50-page Printable GM Pack ($5.85) with code <strong>NEWYEAR27</strong> through Jan 1.</p>`;
 const bookDisclosure = () => SITE.amazonAssociateTagUS
   ? `<p class="book-disclosure">As an Amazon Associate I earn from qualifying purchases. This is our own book, so we also earn a royalty when you buy it.</p>`
   : `<p class="book-disclosure">This is our own book; buying it supports DnD Namer.</p>`;
@@ -192,7 +195,8 @@ const buyButtons = (placement) => {
   const btns = [];
   if (SITE.bookAsinPaperback) btns.push(`<a class="book-buy" href="${amazonUrl(SITE.bookAsinPaperback, placement)}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'${placement}',format:'paperback',variant:document.querySelector('[data-book-variant]')?.dataset.bookVariant||'a'})">Buy paperback on Amazon · ${SITE.bookPricePaperback}</a>`);
   if (SITE.bookAsinEbook) btns.push(`<a class="book-buy secondary" href="${amazonUrl(SITE.bookAsinEbook, placement)}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'${placement}',format:'ebook',variant:document.querySelector('[data-book-variant]')?.dataset.bookVariant||'a'})">Ebook · ${SITE.bookPriceEbook}</a>`);
-  return btns.length ? `<p class="book-actions">${btns.join(" ")}</p>${bookDisclosure()}` : `<p class="book-actions"><a class="book-buy" href="/book/" onclick="dnnTrack('book_click',{placement:'${placement}',format:'coming_soon'})">See the book</a> <a class="book-buy secondary" href="/downloads/dndnamer-100-npc-names.pdf" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'npc100'})">Free 100 NPC Names PDF</a></p>`;
+  btns.push(`<a class="book-buy secondary" href="${gumroadUrl(placement)}" rel="noopener" target="_blank" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'gumroad_printable_pack',price:'9'})">50-Page Printable GM Pack · $9</a>`);
+  return btns.length ? `<p class="book-actions">${btns.join(" ")}</p>${gumroadPromoLine}${bookDisclosure()}` : `<p class="book-actions"><a class="book-buy" href="/book/" onclick="dnnTrack('book_click',{placement:'${placement}',format:'coming_soon'})">See the book</a> <a class="book-buy secondary" href="/downloads/dndnamer-100-npc-names.pdf" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'npc100'})">Free 100 NPC Names PDF</a></p>`;
 };
 const bookBanner = (placement="after_tool") => `<aside class="book-banner" data-placement="${placement}" data-book-variant="a" aria-label="10,000 Fantasy Names book">
 <div class="book-variant" data-variant="a"><p><strong>Keep naming at the table.</strong> <em>10,000 Fantasy Names</em> puts 40 chapters, naming rules and QR links to these generators in one book.</p>${buyButtons(placement)}</div>
@@ -200,7 +204,7 @@ const bookBanner = (placement="after_tool") => `<aside class="book-banner" data-
 </aside>
 <div class="book-sticky" data-book-sticky hidden><span><strong>10,000 Fantasy Names</strong> — the DnD Namer book</span>${SITE.bookAsinPaperback ? `<a href="${amazonUrl(SITE.bookAsinPaperback,"sticky_mobile")}" rel="nofollow sponsored noopener" target="_blank" onclick="dnnTrack('book_click',{placement:'sticky_mobile',format:'paperback'})">Buy on Amazon</a>` : `<a href="/book/" onclick="dnnTrack('book_click',{placement:'sticky_mobile',format:'coming_soon'})">See book</a>`}<button type="button" data-book-dismiss aria-label="Dismiss book banner">×</button></div>
 <script>(function(){try{var v=localStorage.getItem("dnn_book_variant");if(!v){v=Math.random()<0.5?"a":"b";localStorage.setItem("dnn_book_variant",v);}document.querySelectorAll("[data-book-variant]").forEach(function(el){el.dataset.bookVariant=v;el.querySelectorAll(".book-variant").forEach(function(x){x.hidden=x.dataset.variant!==v;});});var bar=document.querySelector("[data-book-sticky]");if(!bar||sessionStorage.getItem("dnn_book_dismissed"))return;var shown=false;function show(){if(shown)return;shown=true;bar.hidden=false;document.body.classList.add("has-book-sticky");if(window.dnnTrack)dnnTrack("book_banner_view",{placement:"sticky_mobile",variant:v});}addEventListener("scroll",function(){if(scrollY>700)show();},{passive:true});addEventListener("dnn:engaged",show,{once:true});bar.querySelector("[data-book-dismiss]").addEventListener("click",function(){bar.hidden=true;document.body.classList.remove("has-book-sticky");sessionStorage.setItem("dnn_book_dismissed","1");});}catch(e){}})();</script>`;
-const gumroadCTA = (placement) => `<section class="prose gumroad-cta" aria-label="DnDNamer Printable Pack on Gumroad"><h2>Go further: the 50-page Printable Pack</h2><p>120 ready-to-run NPCs with wants and secrets, taverns with menus and rumors, 20 quest hooks with d20 tables, a 200-name bank, and printable trackers — instant-download PDF, print tonight, play tonight.</p><p class="book-actions"><a class="book-buy" href="https://judemfon.gumroad.com/l/dndnamer-printable-pack?utm_source=dndnamer&utm_medium=cta&utm_campaign=printable_pack&utm_content=${placement}" rel="noopener" target="_blank" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'gumroad_printable_pack',price:'9'})">Get the Printable Pack on Gumroad · $9</a></p><p class="book-disclosure">Sold and delivered by Gumroad. This is our own product; buying it supports DnD Namer.</p></section>`;
+const gumroadCTA = (placement) => `<section class="prose gumroad-cta" aria-label="DnDNamer Printable Pack on Gumroad"><h2>Go further: the 50-page Printable Pack</h2><p>120 ready-to-run NPCs with wants and secrets, taverns with menus and rumors, 20 quest hooks with d20 tables, a 200-name bank, and printable trackers — instant-download PDF, print tonight, play tonight.</p><p class="book-actions"><a class="book-buy" href="${gumroadUrl(placement)}" rel="noopener" target="_blank" onclick="dnnTrack('printable_click',{placement:'${placement}',product_slug:'gumroad_printable_pack',price:'9'})">Get the Printable Pack on Gumroad · $9</a></p>${gumroadPromoLine}<p class="book-disclosure">Sold and delivered by Gumroad. This is our own product; buying it supports DnD Namer.</p></section>`;
 const emailCapture = SITE.mailerLiteFormId ? `<section class="prose email-capture" aria-label="DnD Namer email signup"><h2>Get the free 100 NPC Names pack by email</h2><p>Join the DnD Namer list for the free pack and occasional updates about new generators, guides, printables and books. Submitting the form gives express consent to receive those commercial electronic messages from DnD Namer. Please confirm the double opt-in email to complete signup. You can unsubscribe at any time using the link in every message. We never sell email addresses. See <a href="/privacy/">Privacy</a>.</p><div class="ml-embedded" data-form="${SITE.mailerLiteFormId}"></div><p>Prefer no email? Download the <a href="/downloads/dndnamer-100-npc-names.pdf">100 NPC Names PDF</a> directly.</p></section>` : `<section class="prose"><h2>Free pack, no email needed</h2><p>Download the <a href="/downloads/dndnamer-100-npc-names.pdf">100 NPC Names PDF</a> now.</p></section>`;
 const premiumCapture = SITE.mailerLiteFormId ? `<section class="prose email-capture" aria-label="DnD Namer Premium waitlist signup"><h2>Join the Premium waitlist</h2><p>Join the DnD Namer list to hear when Premium opens, plus occasional updates about new generators, guides, printables and books. Submitting the form gives express consent to receive those commercial electronic messages from DnD Namer. Please confirm the double opt-in email to complete signup. You can unsubscribe at any time using the link in every message. We never sell email addresses. See <a href="/privacy/">Privacy</a>.</p><div class="ml-embedded" data-form="${SITE.mailerLiteFormId}"></div><p>Joining the waitlist is free and charges nothing. It is a vote for the features below, not a purchase and not a promise that every feature ships.</p></section>` : `<section class="prose"><h2>Waitlist opening soon</h2><p>Email <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a> to register interest in Premium.</p></section>`;
 function seoBlock(slugKey, R) {
@@ -299,6 +303,7 @@ ${related(key)}`,
       noindex: pool.length < 18,
       body: `<p class="lede">${R.label} names beginning with <strong>${L.toUpperCase()}</strong> — tap to copy, or forge a fresh batch. Full tool: <a href="/${s}-name-generator/">${R.label} Name Generator</a>.</p>
 ${widget(key, "neutral", key + L + "seed", L)}
+${gumroadCTA("letter_after_tool")}
 <section class="prose"><h2>Reading the ${L.toUpperCase()}-names</h2><p>${letterAnalysis(key, R, L, pool)}</p></section>
 <section class="related"><h2>Need something else?</h2><ul class="links">
 <li><a href="/${s}-name-generator/">${R.label} Name Generator</a></li>
@@ -1121,6 +1126,11 @@ if(rollBtn&&fabEl){
   addEventListener("resize",updFab,{passive:true});
   updFab();
 }
+// auto-hide time-limited promo notice once expired
+$$(".gm-promo[data-until]").forEach(el=>{
+  const end=Date.parse(el.dataset.until);
+  if(!isNaN(end)&&Date.now()>end) el.remove();
+});
 `;
 fs.writeFileSync(path.join(OUT, "g.js"), clientJs);
 
