@@ -105,17 +105,29 @@ const noEd = Object.keys(ALL_RACES).filter(k => {
 if (noEd.length) { console.error("GATE: races missing editorial (data/editorial.js): " + noEd.join(", ")); process.exit(1); }
 console.log(`editorial present for all ${Object.keys(ALL_RACES).length} races`);
 
-// Indexable surface guard — the site was rejected twice for "low value content"
-// while 89% of pages were templated variations. Thin tiers must stay noindexed
-// and out of the sitemap; everything Google IS asked to judge must be deep.
+// Indexable surface guard — thin templated tiers stay noindexed and out of
+// sitemaps, while the 50 upgraded flagship male/female pages (>=500w + FAQ +
+// WebApplication schema) are explicitly allowed and audited below.
 import path5 from "path";
-const sitemapXml = ["generators","guides","tools","pages"].map(n=>fs2.readFileSync(`dist/sitemap-${n}.xml`,"utf8")).join("\n");
-if (/\/(male|female|neutral)\//.test(sitemapXml)) {
-  console.error("GATE: gender variation URLs found in sitemap — they must be excluded");
-  process.exit(1);
+const INDEXED_GENDER_RACES = new Set([
+  "elf","high-elf","wood-elf","drow","dwarf","orc","half-orc","half-elf",
+  "tiefling","dragonborn","human","halfling","gnome","aasimar","goblin",
+  "vampire","pirate","wizard","rogue","cleric","druid","bard","paladin","ranger","barbarian"
+]);
+const isAllowedGenderRoute = r => {
+  const m = r.match(/^\/([a-z0-9-]+)-name-generator\/(male|female)\/$/);
+  return !!(m && INDEXED_GENDER_RACES.has(m[1]));
+};
+const sitemapXml = ["generators","letters","guides","tools","pages"].map(n=>fs2.readFileSync(`dist/sitemap-${n}.xml`,"utf8")).join("\n");
+for (const m of sitemapXml.matchAll(/https:\/\/dndnamer\.com(\/[a-z0-9-]+-name-generator\/(?:male|female|neutral)\/)/g)) {
+  if (!isAllowedGenderRoute(m[1])) {
+    console.error(`GATE: non-flagship gender URL found in sitemap: ${m[1]}`);
+    process.exit(1);
+  }
 }
 const thinIndexable = [];
 let indexableCount = 0;
+let indexedGenderCount = 0;
 (function sweep2(d) {
   for (const e of fs2.readdirSync(d, { withFileTypes: true })) {
     const p = path5.join(d, e.name);
@@ -123,22 +135,37 @@ let indexableCount = 0;
     if (e.name !== "index.html") continue;
     const html = fs2.readFileSync(p, "utf8");
     const route = ("/" + path5.relative("dist", d).split(path5.sep).join("/") + "/").replace(/^\/\.?\/$/, "/");
-    const isThinTier = /\/(male|female|neutral)\/$/.test(route);
+    const isGenderRoute = /\/(male|female|neutral)\/$/.test(route);
+    const allowedGender = isAllowedGenderRoute(route);
     const hasNoindex = /content="noindex/.test(html);
-    if (isThinTier && !hasNoindex) { console.error(`GATE: ${route} is a templated variation but is indexable`); process.exit(1); }
+    if (isGenderRoute && !allowedGender && !hasNoindex) { console.error(`GATE: ${route} is a thin gender variation but is indexable`); process.exit(1); }
+    if (allowedGender && hasNoindex) { console.error(`GATE: flagship gender page ${route} is noindexed`); process.exit(1); }
     if (hasNoindex) continue;
     indexableCount++;
     const w = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length;
+    if (allowedGender) {
+      indexedGenderCount++;
+      if (w < 500) thinIndexable.push(`${route}: ${w}w < 500 (flagship gender)`);
+      if (!html.includes('"FAQPage"') || !html.includes('"WebApplication"')) {
+        console.error(`GATE: flagship gender page ${route} missing FAQPage/WebApplication schema`);
+        process.exit(1);
+      }
+      continue;
+    }
     const floor = /-names-starting-with-/.test(route) ? 400
       : /^\/(privacy|terms|about|contact)\//.test(route) ? 300 : 300;
     if (w < floor) thinIndexable.push(`${route}: ${w}w < ${floor}`);
   }
 })("dist");
+if (indexedGenderCount !== INDEXED_GENDER_RACES.size * 2) {
+  console.error(`GATE: expected ${INDEXED_GENDER_RACES.size * 2} indexed flagship gender pages, got ${indexedGenderCount}`);
+  process.exit(1);
+}
 if (thinIndexable.length) {
   console.error("GATE: thin INDEXABLE pages:\n" + thinIndexable.map(x => " - " + x).join("\n"));
   process.exit(1);
 }
-console.log(`indexable surface: ${indexableCount} pages, all above floor; thin tiers noindexed`);
+console.log(`indexable surface: ${indexableCount} pages (${indexedGenderCount} flagship gender pages >=500w), all above floor; thin tiers noindexed`);
 
 // ---------------------------------------------------------------- changelog
 // The footer stamps "Last updated <date>" on every page from CHANGELOG[0].

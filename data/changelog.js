@@ -3,6 +3,11 @@
 // the phonotactic table that actually ships.
 export const CHANGELOG = [
   {
+    date: "2026-12-30",
+    title: "10 new generators, inline generator filters, homepage search and 50 flagship gender pages",
+    body: `Ten high-demand generators join the site — Human, High Elf, Wood Elf, Rogue, Cleric, Druid, Deity, Magic Item, Fantasy World and Fantasy Shop — bringing the library to 89 phonetically grounded traditions. Every character generator now includes live inline Gender, Format (first name or full name) and Length controls right inside the tool with zero page reloads, and the homepage adds instant search and category tabs. We also upgraded and indexed 50 flagship male and female naming pages across our top 25 races with pronunciation tables, surname guidance and FAQs, split letter pages into their own sitemap, and linked both the Foundry VTT module and Discord bot directly from site navigation.`,
+  },
+  {
     date: "2026-12-29",
     title: "Village, dungeon, castle, forest, mountain, island, temple and river generators, plus Premium waitlist",
     body: `Eight place generators join the <a href="/place-name-generator/">place hub</a>, each built on its own naming grammar: <a href="/village-name-generator/">villages</a> fuse crop, animal and clearing elements like real hamlets; <a href="/dungeon-name-generator/">dungeons</a> pair a condition with a structure; <a href="/castle-name-generator/">castles</a> carry heraldry and stone; <a href="/forest-name-generator/">forests</a>, <a href="/mountain-name-generator/">mountains</a>, <a href="/island-name-generator/">islands</a> and <a href="/river-name-generator/">rivers</a> follow landscape description; <a href="/temple-name-generator/">temples</a> declare a patron, relic or miracle. Every page documents the convention, and the new generators flow into the free API, embed widget and data report automatically. We also opened a <a href="/premium/">Premium waitlist</a> to test demand for synced Name Bank collections, campaign workspaces, bulk generation and commercial licensing. Joining is free, charges nothing, and every generator stays free either way.`,

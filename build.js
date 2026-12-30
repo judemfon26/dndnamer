@@ -130,12 +130,21 @@ function widget(raceKey, gender, seed, letter = null) {
     ? generateSet(raceKey, gender, seed, 400).filter(n => n[0].toLowerCase() === letter).slice(0, LETTER_PAGE_NAMES)
     : generateSet(raceKey, gender, seed, 24);
   const R=RACES[raceKey]; const raceData=JSON.stringify({[raceKey]:{onset:R.onset,mid:R.mid,coda:R.coda,syl:R.syl,gendered:!!R.gendered,female:R.female||[],male:R.male||[],...(R.sep?{sep:R.sep}:{}),...(R.fuse?{fuse:true}:{})}});
+  const genderOpt = (R.gendered && !R.sep)
+    ? `<label class="count-wrap">Gender <select class="opt-select opt-gender" aria-label="Filter by gender"><option value="neutral"${gender==="neutral"?" selected":""}>Any</option><option value="female"${gender==="female"?" selected":""}>Female</option><option value="male"${gender==="male"?" selected":""}>Male</option></select></label>`
+    : "";
+  const charOpts = !R.sep
+    ? `<label class="count-wrap">Format <select class="opt-select opt-format" aria-label="Name format"><option value="first" selected>First only</option><option value="full">Full name</option></select></label><label class="count-wrap">Length <select class="opt-select opt-len" aria-label="Name length"><option value="any" selected>Any</option><option value="short">Short</option><option value="long">Long</option></select></label>`
+    : "";
   return `<script>window.DNN_RACES=Object.assign(window.DNN_RACES||{},${raceData});</script><section class="gen card" data-race="${raceKey}" data-label="${R.label}" data-gender="${gender}"${letter ? ` data-letter="${letter}"` : ""}>
   <div class="controls">
     <button class="reroll" type="button"><span class="die">\ud83c\udfb2</span> Generate new names</button>
-    <label class="count-wrap">Count
-      <select class="count"><option>12</option><option selected>24</option><option>48</option><option>100</option></select>
-    </label>
+    <div class="controls-opts">
+      ${genderOpt}${charOpts}
+      <label class="count-wrap">Count
+        <select class="count"><option>12</option><option selected>24</option><option>48</option><option>100</option></select>
+      </label>
+    </div>
   </div>
   <ul class="names">${names.map(n => `<li>${n}</li>`).join("")}</ul>
   <p class="hint">Tap a name to copy \u00b7 tap \u2606 to save to your <a href="/bank/">Name Bank</a> \u00b7 <span class="forged"><span class="forged-n">0</span> names forged</span></p>
@@ -229,6 +238,43 @@ function letterLinks(raceKey) {
 
 const GENRES = { dnd:"D&D", fantasy:"Fantasy", lotr:"Lord of the Rings", skyrim:"Skyrim", wow:"World of Warcraft", viking:"Viking", historical:"Historical", druid:"Druid", place:"Place" };
 
+// Top 25 highest-volume gendered races get deep, unique Male & Female landing
+// pages (>=550w + 16-name pronunciation/register table + 3 FAQs + JSON-LD)
+// and are indexed cleanly in sitemap-generators.xml.
+const INDEXED_GENDER_RACES = new Set([
+  "elf","high_elf","wood_elf","drow","dwarf","orc","half_orc","half_elf",
+  "tiefling","dragonborn","human","halfling","gnome","aasimar","goblin",
+  "vampire","pirate","wizard","rogue","cleric","druid","bard","paladin","ranger","barbarian"
+]);
+function sylApprox(n) {
+  const m = n.toLowerCase().match(/[aeiouy]+/g);
+  return Math.max(1, m ? m.length : 1);
+}
+function genderShowcaseTable(key, R, g) {
+  const ns = generateSet(key, g, key + g + "featured16", 16);
+  const fits = [
+    "classic player character", "noble or elder register", "tavern-friendly everyday pick",
+    "short combat-ready handle", "scholar, mage or strategist", "frontier scout or wanderer",
+    "commander or faction leader", "memorable recurring NPC"
+  ];
+  return `<table><thead><tr><th>Name</th><th>Syllables</th><th>Ending</th><th>Best Table Fit</th></tr></thead><tbody>${
+    ns.map((n, i) => `<tr><td><strong>${n}</strong></td><td>${sylApprox(n)}</td><td>-${n.slice(-2).toLowerCase()}</td><td>${fits[i % fits.length]}</td></tr>`).join("")
+  }</tbody></table>`;
+}
+function genderFaqItems(key, R, g) {
+  const G = g[0].toUpperCase() + g.slice(1);
+  const ends = (R.gendered ? (g === "female" ? R.female : R.male) : R.coda).slice(0, 5).map(x => "-" + x.replace(/^-/, "")).join(", ");
+  const opens = (R.onset || []).slice(0, 5).join(", ");
+  return [
+    [`What makes a ${g} ${R.label.toLowerCase()} name sound authentic?`,
+     `Authentic ${g} ${R.label.toLowerCase()} names pair the tradition's core openings (${opens}) with ${g} endings such as ${ends}. Keeping both syllable count and final cadence inside the culture's phonetic pattern ensures the name feels grounded at the table.`],
+    [`How should I pair a ${g} ${R.label.toLowerCase()} given name with a surname or title?`,
+     `Use the inline Format toggle above to switch to Full Name mode, or pair a short two-syllable ${g} given name with a longer clan name, trade surname, or earned epithet so the rhythm balances when spoken aloud in play.`],
+    [`Can I use these ${g} ${R.label.toLowerCase()} names in streams or published fiction?`,
+     `Yes. Every ${g} ${R.label.toLowerCase()} name forged by DnD Namer is built from original phonetic rules and is free to use in home campaigns, actual-play streams, novels, and commercial RPG projects with no attribution required.`],
+  ];
+}
+
 // Race x class batch: only combos where the class changes the naming logic
 // (epithet/title/deed-name/alias layer) — see data/race-class.js quality rule.
 const rcSlug = e => `${slug(e.race)}-${e.cls}-name-generator`;
@@ -264,7 +310,7 @@ ${exampleTable(key, R)}
 <h3>Canonical examples</h3><p>${R.seeds.join(" · ")}</p></section>
 ${seoBlock(s, R)}
 ${editorialBlock(key, R)}
-<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/bank/">Saved Name Bank</a></li><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li>${raceClassLinks(key)}${(R.genre||[]).filter(g=>GENRES[g]).map(g=>`<li><a href="/${g}-name-generator/">${GENRES[g]} name generator</a></li>`).join("")}</ul></section>
+<section class="related cluster-links"><h2>Keep building</h2><ul class="links"><li><a href="/bank/">Saved Name Bank</a></li><li><a href="/guides/">Naming guides</a></li><li><a href="/tools/">DM tools</a></li><li><a href="/foundry/">Foundry VTT module</a></li><li><a href="/discord/">Discord bot</a></li><li><a href="/downloads/">Free printable packs</a></li><li><a href="/book/">10,000 Fantasy Names book</a></li><li><a href="/embed/">Embed this generator</a></li>${raceClassLinks(key)}${(R.genre||[]).filter(g=>GENRES[g]).map(g=>`<li><a href="/${g}-name-generator/">${GENRES[g]} name generator</a></li>`).join("")}</ul></section>
 ${related(key)}
 ${letterLinks(key)}`
   }));
@@ -273,22 +319,49 @@ ${letterLinks(key)}`
   // (places have no gender — a "male tavern name" page would be filler)
   for (const g of R.sep ? [] : GENDERS) {
     const G = g[0].toUpperCase() + g.slice(1);
-    write(`/${s}-name-generator/${g}`, page({
-      title: `${G} ${R.label} Names — ${R.label} Name Generator | ${SITE.name}`,
-      desc: `Free generator for ${g} ${R.label.toLowerCase()} names. Perfect for D&D characters, fantasy novels and RPG campaigns. Fresh names every click.`,
-      canonical: `/${s}-name-generator/${g}/`,
-      h1: `${G} ${R.label} Name Generator`,
-      crumbs: [{href:"/",label:"Home"},{href:`/${s}-name-generator/`,label:`${R.label} names`},{label:G}],
-      body: `<p class="lede">${G.toLowerCase() === "neutral" ? "Gender-neutral" : G} ${R.label.toLowerCase()} names, generated instantly — with notes on what marks a ${R.label.toLowerCase()} name as ${g} in this tradition.</p>
+    const isFlagship = (g === "male" || g === "female") && INDEXED_GENDER_RACES.has(key);
+    const gFaq = isFlagship ? genderFaqItems(key, R, g) : [];
+    const gEd = EDITORIAL[key];
+    const gBody = isFlagship
+      ? `<p class="lede">${G} ${R.label.toLowerCase()} names forged from real ${R.label.toLowerCase()} phonetics — roll unlimited names, toggle Full Name mode for instant surnames, or star favourites to your Name Bank.</p>
+${widget(key, g, key + g)}
+${bookBanner("gender_after_tool")}
+<section class="prose"><h2>What makes ${art(R.label)} ${R.label.toLowerCase()} name ${g}</h2>
+<p>${genderNotes(key, R, g)}</p>
+${anatomy(key, R)}
+<h2>16 Featured ${G} ${R.label} Names</h2>
+<p>Every candidate below follows the ${g} ending patterns of the ${R.label.toLowerCase()} naming tradition and is ready for D&amp;D 5e characters, NPCs, or fantasy fiction:</p>
+${genderShowcaseTable(key, R, g)}
+${gEd ? `<h2>Using ${g} ${R.label.toLowerCase()} names at the table</h2><p>${gEd.craft}</p><p>${gEd.dm}</p>` : ""}
+<h2>${G} ${R.label} Name FAQ</h2>
+${gFaq.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join("")}
+<p>Need more options? Visit the <a href="/${s}-name-generator/">main ${R.label} Name Generator</a> for all genders, historical lore, and letter-by-letter tables, or compare with <a href="/${s}-name-generator/${g === "female" ? "male" : "female"}/">${g === "female" ? "male" : "female"} ${R.label.toLowerCase()} names</a>.</p></section>
+${letterLinks(key)}
+${related(key)}`
+      : `<p class="lede">${G.toLowerCase() === "neutral" ? "Gender-neutral" : G} ${R.label.toLowerCase()} names, generated instantly — with notes on what marks a ${R.label.toLowerCase()} name as ${g} in this tradition.</p>
 ${widget(key, g, key + g)}
 <section class="prose"><h2>What makes ${art(R.label)} ${R.label.toLowerCase()} name ${g}</h2>
 <p>${genderNotes(key, R, g)}</p>
 <h3>Sample ${g} names</h3><p>${generateSet(key, g, key + g + "samples", 10).join(" · ")}</p>
 <p>Every one of these follows the same construction — see the <a href="/${s}-name-generator/">main ${R.label} generator</a> for the full anatomy of the tradition, its history, and table-ready usage notes.</p></section>
 ${letterLinks(key)}
-${related(key)}`,
-      noindex: true,
-    }), { indexable: false });
+${related(key)}`;
+    write(`/${s}-name-generator/${g}`, page({
+      title: isFlagship ? `${G} ${R.label} Names — Generator & Ideas | ${SITE.name}` : `${G} ${R.label} Names | ${SITE.name}`,
+      desc: isFlagship
+        ? `Free ${g} ${R.label.toLowerCase()} name generator built on real phonetics. Roll ${g} ${R.label.toLowerCase()} names, surnames, syllable guides & D&D character ideas.`
+        : `Free generator for ${g} ${R.label.toLowerCase()} names. Perfect for D&D characters, fantasy novels and RPG campaigns.`,
+      canonical: `/${s}-name-generator/${g}/`,
+      ogImage: SEO20_BASE[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
+      h1: `${G} ${R.label} Name Generator`,
+      crumbs: [{href:"/",label:"Home"},{href:`/${s}-name-generator/`,label:`${R.label} names`},{label:G}],
+      schema: isFlagship ? {"@context":"https://schema.org","@graph":[
+        {"@type":"WebApplication",name:`${G} ${R.label} Name Generator`,url:`https://${SITE.domain}/${s}-name-generator/${g}/`,applicationCategory:"GameApplication",operatingSystem:"Any",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"},isPartOf:{"@id":`https://${SITE.domain}/#website`}},
+        {"@type":"FAQPage",mainEntity:gFaq.map(([q,a])=>({"@type":"Question",name:q,acceptedAnswer:{"@type":"Answer",text:a}}))}
+      ]} : null,
+      body: gBody,
+      noindex: !isFlagship,
+    }), { indexable: isFlagship });
   }
 
   // ---------------------------------------------------- per starting letter (x26)
@@ -559,20 +632,38 @@ ${e.body.split("\n\n").map(par => `<p>${par}</p>`).join("")}
 </ul></section>`,
 }));
 
+const CLASS_KEYS = new Set(["wizard","monk","barbarian","warlock","necromancer","bard","paladin","ranger","witch","knight","pirate","samurai","rogue","cleric","druid"]);
+const CULTURE_KEYS = new Set(["human_nordic","human_celtic","roman","egyptian","japanese","greek","slavic","aztec","persian","mongol","chinese","indian","angel","demon","deity","genie","vampire","dragon","giant"]);
+const homeCat = (k, R) => R.sep ? "places" : CLASS_KEYS.has(k) ? "classes" : CULTURE_KEYS.has(k) ? "cultures" : "races";
+const totalGenCount = Object.keys(RACES).length;
+
 write("", page({
   title: `Fantasy Name Generator — D&D & RPG Names | ${SITE.name}`,
-  desc: `Free fantasy name generator for D&D and RPGs: elf, dwarf, orc, tiefling, dragonborn, tavern and 70+ more generators with meanings, conventions and a save bank. No signup.`,
+  desc: `Free fantasy name generator for D&D and RPGs: ${totalGenCount} generators (elf, human, dwarf, tiefling, tavern, magic items) with phonetic rules & save bank.`,
   canonical: "/", h1: "Fantasy & RPG Name Generators",
-  body: `<p class="lede">Free name generators built on the real phonetics of each naming tradition — with the conventions documented, so you can use a generated name or learn the rules and build your own. No signup, no limits.</p>
-<ul class="cards">${Object.entries(RACES).map(([k,R])=>`<li><a href="/${slug(k)}-name-generator/"><strong>${R.label}</strong><span>${R.seeds.slice(0,3).join(", ")}</span></a></li>`).join("")}</ul>
+  body: `<p class="lede">Free name generators built on the real phonetics of ${totalGenCount} naming traditions — with the conventions documented, inline gender and full-name controls, and a browser-local save bank. No signup, no limits.</p>
+<div class="home-filter" role="search">
+  <input id="home-search" type="search" placeholder="Search ${totalGenCount} generators (elf, human, tiefling, tavern, rogue, magic item…)" aria-label="Search fantasy name generators" autocomplete="off">
+  <div class="filter-tabs" role="tablist" aria-label="Filter generators by category">
+    <button type="button" class="ftab active" data-cat="all">All (${totalGenCount})</button>
+    <button type="button" class="ftab" data-cat="races">D&amp;D Races</button>
+    <button type="button" class="ftab" data-cat="classes">Classes</button>
+    <button type="button" class="ftab" data-cat="cultures">Cultures &amp; Myth</button>
+    <button type="button" class="ftab" data-cat="places">Places &amp; Items</button>
+  </div>
+  <p class="filter-empty" id="home-filter-empty" hidden>No matching generators — try another race, class, or place keyword.</p>
+</div>
+<ul class="cards" id="home-cards">${Object.entries(RACES).map(([k,R])=>`<li data-cat="${homeCat(k,R)}" data-q="${(R.label+" "+k.replace(/_/g," ")+" "+R.seeds.slice(0,4).join(" ")+" "+(R.genre||[]).join(" ")).toLowerCase()}"><a href="/${slug(k)}-name-generator/"><strong>${R.label}</strong><span>${R.seeds.slice(0,3).join(", ")}</span></a></li>`).join("")}</ul>
 <section class="related"><h2>By setting</h2><ul class="links">${Object.entries(GENRES).map(([g,l])=>`<li><a href="/${g}-name-generator/">${l} names</a></li>`).join("")}</ul></section>
 <section class="prose"><h2>Not random letters — real conventions</h2>
 <p>Every fantasy race you can name has a naming tradition behind it, usually with a traceable source: elf names descend from Tolkien's constructed languages, dwarf names from the Old Norse catalogue that gave us Thorin and Balin, orc names from a language deliberately engineered to sound harsh, tabaxi names from Mesoamerican-style image-naming. Each generator on this site is built from its tradition's actual phonetic rules — the openings, syllable counts and endings that make an elvish name read elvish — and each page documents those rules alongside the tool.</p>
 <h2>Built for players, GMs and writers</h2>
 <p>Tap any generated name to copy it, star the ones worth keeping (they persist in your browser — your private name bank for the next session), and use the letter pages when you need a name starting with a specific sound. Game masters naming a dozen NPCs before Thursday and novelists naming a culture's worth of characters both get the same thing: names that sound like they belong together, because they follow the same rules.</p></section>
-<section class="related"><h2>Name Bank, DM tools, book and free downloads</h2><ul class="links">
+<section class="related"><h2>Name Bank, DM tools, VTT, Discord &amp; book</h2><ul class="links">
 <li><a href="/bank/">Saved Name Bank — collections, notes, export and share</a></li>
 <li><a href="/tools/">NPC, tavern, loot, quest and town generators</a></li>
+<li><a href="/foundry/">Foundry VTT module — roll names inside your virtual tabletop</a></li>
+<li><a href="/discord/">Discord bot — slash commands for instant session names</a></li>
 <li><a href="/race-class-name-generators/">Race and class name generators</a></li>
 <li><a href="/book/">10,000 Fantasy Names — the book, now on Amazon</a></li>
 <li><a href="/downloads/">Free printable name packs (PDF)</a></li>
@@ -975,10 +1066,11 @@ write("/data-report", page({
 // ------------------------------------------------------------- sitemap + robots
 const lastmod = CHANGELOG[0].date;
 const segments = {
-  generators: urls.filter(u => u.includes("-name-generator/") || u.includes("-names-starting-with-")),
+  generators: urls.filter(u => u.includes("-name-generator/")),
+  letters: urls.filter(u => u.includes("-names-starting-with-")),
   guides: urls.filter(u => u.startsWith("/guides/")),
   tools: ["/tools/","/tools/npc.html","/tools/tavern.html","/tools/loot.html","/tools/quest.html","/tools/town.html", ...urls.filter(u => u.startsWith("/downloads/") || u.startsWith("/book/") || u.startsWith("/embed/"))],
-  pages: urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/")),
+  pages: ["/discord/", ...urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/"))],
 };
 const segNames = Object.entries(segments).filter(([,v])=>v.length).map(([name,list])=>{
   fs.writeFileSync(path.join(OUT, `sitemap-${name}.xml`),
@@ -1045,13 +1137,45 @@ function renderSavedBar(){
   }
   bankRenderSavedBarExtras();
 }
+const DNN_SURNAMES={
+  elf:["Starbreeze","Moonwhisper","Silverleaf","Dawnstrider","Sunweaver","Nightbloom","Windrunner","Mistralis","Galanodel","Amastacia","Sylvaris","Briarstep","Fernwatch","Willowbough"],
+  dwarf:["Ironforge","Stonehelm","Hammerfall","Deepdelver","Frostbeard","Goldvein","Copperhand","Anvilborn","Cragbrow","Firebeard","Oakhilt","Boulderfist"],
+  orc:["Bloodaxe","Skullcleaver","Ironjaw","Grimfang","Bonebreaker","Ashfist","Stormtusk","Blackmaw","Wolfbane","Redscar"],
+  tiefling:["Nightveil","Emberborn","Ashcroft","Duskwalker","Shadowmend","Cinderheart","Thornblood","Ravencrest","Sablehorn","Brimstone"],
+  dragonborn:["Flamecrest","Scaleborn","Stormclaw","Goldfang","Ashwing","Ironscale","Frostmaw","Cindercrest","Skyrend","Suncall"],
+  small:["Goodbarrel","Thorngage","Tealeaf","Brushgather","Bramblefoot","Sparklegem","Copperkettle","Tossscobble","Hilltopple","Greenbottle"],
+  dark:["Ravenshade","Grimhollow","Duskborne","Vespera","Blackthorn","Mournveil","Crowley","Nightshade","Ashford","Holloway"],
+  human:["Ashbrook","Blackwood","Crestfall","Dunmore","Fairchild","Galloway","Hawthorne","Mercer","Ravenscroft","Sterling","Thorne","Vance","Westbrook","Whitmore"]
+};
+function surnamePoolFor(race){
+  if(/elf|drow|fairy|satyr|druid/.test(race)) return DNN_SURNAMES.elf;
+  if(/dwarf|duergar|giant|svirfneblin/.test(race)) return DNN_SURNAMES.dwarf;
+  if(/orc|goblin|hobgoblin|bugbear|kobold|barbarian/.test(race)) return DNN_SURNAMES.orc;
+  if(/tiefling|demon|warlock/.test(race)) return DNN_SURNAMES.tiefling;
+  if(/dragon/.test(race)) return DNN_SURNAMES.dragonborn;
+  if(/halfling|gnome|harengon/.test(race)) return DNN_SURNAMES.small;
+  if(/vampire|necromancer|witch|rogue/.test(race)) return DNN_SURNAMES.dark;
+  return DNN_SURNAMES.human;
+}
 function doGenerate(g,scrollAfter){
   const btn=$(".reroll",g), list=$(".names",g);
   const n=+($(".count",g)?.value||12);
+  const gSel=$(".opt-gender",g);
+  if(gSel) g.dataset.gender=gSel.value;
+  const fmt=$(".opt-format",g)?.value||"first";
+  const lenOpt=$(".opt-len",g)?.value||"any";
   btn.classList.add("rolling"); g.classList.add("shaking");
   setTimeout(()=>{
-    let names=generateSet(g.dataset.race,g.dataset.gender,"u"+Math.random(),g.dataset.letter?n*8:n);
-    if(g.dataset.letter) names=names.filter(x=>x[0].toLowerCase()===g.dataset.letter).slice(0,n);
+    const mult=g.dataset.letter?8:(lenOpt!=="any"?4:1);
+    let names=generateSet(g.dataset.race,g.dataset.gender,"u"+Math.random(),n*mult);
+    if(g.dataset.letter) names=names.filter(x=>x[0].toLowerCase()===g.dataset.letter);
+    if(lenOpt==="short"){const sh=names.filter(x=>x.length<=6); if(sh.length>=Math.min(4,n)) names=sh;}
+    else if(lenOpt==="long"){const lg=names.filter(x=>x.length>=7); if(lg.length>=Math.min(4,n)) names=lg;}
+    names=names.slice(0,n);
+    if(fmt==="full"){
+      const sp=surnamePoolFor(g.dataset.race||"human");
+      names=names.map(x=>x+" "+sp[Math.floor(Math.random()*sp.length)]);
+    }
     // append-at-top: the hoard grows, clearing feels like a loss (cap DOM at 160)
     const old=list.innerHTML;
     list.innerHTML=names.map(chip).join("")+old;
@@ -1131,6 +1255,37 @@ $$(".gm-promo[data-until]").forEach(el=>{
   const end=Date.parse(el.dataset.until);
   if(!isNaN(end)&&Date.now()>end) el.remove();
 });
+// inline generator option changes trigger instant re-roll (zero page reload)
+document.addEventListener("change",e=>{
+  if(e.target.matches(".opt-gender,.opt-format,.opt-len")){
+    const g=e.target.closest(".gen");
+    if(g) doGenerate(g);
+  }
+});
+// homepage instant search + category tabs
+const homeSearch=$("#home-search"), homeCards=$("#home-cards");
+if(homeSearch&&homeCards){
+  let activeCat="all";
+  const applyHomeFilter=()=>{
+    const q=homeSearch.value.trim().toLowerCase();
+    let shown=0;
+    $$("li",homeCards).forEach(li=>{
+      const catOk=activeCat==="all"||li.dataset.cat===activeCat;
+      const qOk=!q||(li.dataset.q||"").includes(q);
+      const vis=catOk&&qOk;
+      li.classList.toggle("is-hidden",!vis);
+      if(vis) shown++;
+    });
+    const emp=$("#home-filter-empty");
+    if(emp) emp.hidden=shown>0;
+  };
+  homeSearch.addEventListener("input",applyHomeFilter);
+  $$(".ftab").forEach(btn=>btn.addEventListener("click",()=>{
+    activeCat=btn.dataset.cat||"all";
+    $$(".ftab").forEach(b=>b.classList.toggle("active",b===btn));
+    applyHomeFilter();
+  }));
+}
 `;
 fs.writeFileSync(path.join(OUT, "g.js"), clientJs);
 

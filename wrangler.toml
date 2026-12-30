@@ -1,0 +1,6 @@
+# Cloudflare Pages configuration for dndnamer.com
+# Deploy manually via: npx wrangler pages deploy dist --project-name namegen
+# Cloudflare Pages automatically serves public/_headers (API CORS + Embed CSP).
+name = "namegen"
+compatibility_date = "2026-12-30"
+pages_build_output_dir = "dist"
