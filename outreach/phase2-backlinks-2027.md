@@ -6,7 +6,9 @@ Updated **2026-12-30** for **89 naming traditions** (73 character cultures + 16 
 > - **Top.gg:** Already submitted (`1587605022500458519`), updated in place on 2026-12-30 (`in review`, 89 traditions, `/bank`, GitHub URL, 7 categories, Free + Web Interface).
 > - **DiscordBotList:** Checked 2026-12-30 (`0` existing bots) — blocked by DiscordBotList's **75-server Discord Verified Bot** requirement; revisit once DnD Namer reaches 75 servers.
 > - **Discords.com:** Checked 2026-12-30 (`0` existing listing) — `/bots/api/auth/callback` currently returning HTTP 504 Gateway Time-out on their backend; revisit later once Discords.com fixes `/bots`.
-> - **Discord Developer Portal polish:** Brand-matched `512×512` avatar ready at `public/og/dndnamer-icon-512.png` (App Icon, Bot Avatar, and Description are currently blank on Discord).
+> - **Discord Developer Portal polish:** Completed 2026-12-30 — uploaded `dndnamer-icon-512.png` as App Icon (inherited by Bot Icon), set Description, Terms (`/terms/`), and Privacy (`/privacy/`).
+> - **Fantasy Grounds Unity extension:** Built & committed ready-to-upload `fantasygrounds/DnDNamer.ext` (`21.3 KB`, 89 traditions, CoreRPG/5E/PF2E) for immediate Forge upload once Crafter approval clears.
+> - **Reddit `r/dataisbeautiful` (`[OC]`, Day 1):** LIVE 2026-12-30 (`u/Hefty-Row-2542`) — `https://www.reddit.com/r/dataisbeautiful/comments/1yxjw0l/oc_the_sound_of_fantasy_names_vowel_share_length/` (with top-level Source & Tools comment live). **Wait 2–3 days before Day 3 (`Show HN`), Day 5 (`r/worldbuilding`), Day 7 (`r/FoundryVTT`).**
 > - **Foundry VTT official directory:** Skipped (no licensed Foundry account); `v0.2.0` manifest install live at `https://dndnamer.com/foundry/module.json`.
 > - **Fantasy Grounds Forge:** Crafter application submitted 2026-12-30 (`pending-approval`, account `Dndnamer`, ID `774404`).
 > - **GitHub Distribution:** `judemfon26/dndnamer` updated with homepage + 11 topics; PR opened on `flamableconcrete/awesome-dnd` (`https://github.com/flamableconcrete/awesome-dnd/pull/152`).
