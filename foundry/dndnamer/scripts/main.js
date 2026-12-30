@@ -1,11 +1,12 @@
-// DnDNamer Foundry module — prototype v0.1.0, not yet bench-tested in Foundry.
+// DnD Namer Foundry VTT module v0.2.0
 // System-agnostic: works in any world. No network calls; engine runs locally.
 import { RACES, generateSet } from "./engine.js";
 
 const MODULE_ID = "dndnamer";
-const PLACES = ["tavern", "guild", "city", "ship", "kingdom"];
-const CULTURES = Object.keys(RACES).filter((k) => !PLACES.includes(k));
+const PLACES = Object.keys(RACES).filter((k) => !!RACES[k]?.sep);
+const CULTURES = Object.keys(RACES).filter((k) => !RACES[k]?.sep);
 const label = (k) => RACES[k]?.label ?? k;
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const Bank = {
   list: () => game.settings.get(MODULE_ID, "bank") ?? [],
@@ -32,9 +33,9 @@ async function createActor(name) {
 }
 
 async function createJournal(name, cultureKey) {
-  const content = `<h2>${name}</h2><p>${label(cultureKey)} name generated with ` +
-    `<a href="https://dndnamer.com/${cultureKey.replaceAll("_", "-")}-name-generator/?utm_source=foundry&utm_medium=module">DnDNamer</a>.</p>`;
-  // JournalEntry pages API (v10+); fall back to plain entry content shape.
+  const slug = cultureKey.replaceAll("_", "-");
+  const content = `<h2>${esc(name)}</h2><p>${esc(label(cultureKey))} name generated with ` +
+    `<a href="https://dndnamer.com/${slug}-name-generator/?utm_source=foundry&utm_medium=module">DnD Namer</a>.</p>`;
   const entry = await JournalEntry.create({
     name,
     pages: [{ name, type: "text", text: { content, format: 1 } }],
@@ -44,11 +45,11 @@ async function createJournal(name, cultureKey) {
 }
 
 async function postChat(names, cultureKey) {
-  const list = names.map((n) => `<li><strong>${n}</strong></li>`).join("");
+  const list = names.map((n) => `<li><strong>${esc(n)}</strong></li>`).join("");
   await ChatMessage.create({
-    content: `<div class="dndnamer-chat"><h3>${label(cultureKey)} names</h3><ul>${list}</ul>` +
-      `<p><a href="https://dndnamer.com/?utm_source=foundry&utm_medium=module">DnDNamer</a></p></div>`,
-    speaker: { alias: "DnDNamer" },
+    content: `<div class="dndnamer-chat"><h3>${esc(label(cultureKey))} names</h3><ul>${list}</ul>` +
+      `<p><a href="https://dndnamer.com/?utm_source=foundry&utm_medium=module">DnD Namer</a></p></div>`,
+    speaker: { alias: "DnD Namer" },
   });
 }
 
@@ -58,7 +59,7 @@ class DnDNamerApp extends Application {
       id: "dndnamer-app",
       title: game.i18n.localize("DNDNAMER.Title"),
       template: `modules/${MODULE_ID}/templates/app.hbs`,
-      width: 460, height: "auto", resizable: true,
+      width: 480, height: "auto", resizable: true,
     });
   }
   getData() {
@@ -78,13 +79,13 @@ class DnDNamerApp extends Application {
       const count = Math.min(20, Math.max(1, Number(root.querySelector("[name=count]").value) || 10));
       const names = generateSet(culture, gender, `${Date.now()}-${Math.random()}`, count);
       results.innerHTML = names.map((n) => `
-        <li><strong>${n}</strong>
-          <button data-act="copy" data-name="${n}">Copy</button>
-          <button data-act="save" data-name="${n}">Save</button>
-          <button data-act="actor" data-name="${n}">Actor</button>
-          <button data-act="journal" data-name="${n}">Journal</button>
+        <li><strong>${esc(n)}</strong>
+          <button type="button" data-act="copy" data-name="${esc(n)}">Copy</button>
+          <button type="button" data-act="save" data-name="${esc(n)}">Save</button>
+          <button type="button" data-act="actor" data-name="${esc(n)}">Actor</button>
+          <button type="button" data-act="journal" data-name="${esc(n)}">Journal</button>
         </li>`).join("") +
-        `<li><button data-act="chat" data-names="${names.join("|")}">Post all to chat</button></li>`;
+        `<li><button type="button" data-act="chat" data-names="${esc(names.join("|"))}">Post all to chat</button></li>`;
       results.dataset.culture = culture;
     });
     results.addEventListener("click", async (ev) => {
@@ -119,5 +120,5 @@ Hooks.once("ready", () => {
     open: () => new DnDNamerApp().render(true),
     bank: Bank, createActor, createJournal, postChat,
   };
-  console.log("DnDNamer | ready — game.dndnamer.open() or Settings > DnDNamer");
+  console.log(`DnDNamer | ready (${CULTURES.length} cultures, ${PLACES.length} places) — game.dndnamer.open() or Settings > DnDNamer`);
 });

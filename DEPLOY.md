@@ -1,26 +1,26 @@
 # Deploy — dndnamer.com
 
-Actual production route: **GitHub Pages** via `.github/workflows/deploy.yml`.
-Every push to `main` runs `node build.js` and deploys `dist/` to GitHub Pages.
-The build writes `dist/CNAME` (`dndnamer.com`), `dist/.nojekyll`, `ads.txt`,
-sitemaps and robots.txt. Domain registration/DNS is at Namecheap; the apex/www
-records must point at GitHub Pages (verify in repo Settings → Pages → Custom domain).
-Cloudflare Pages / wrangler is NOT the live route — do not deploy there.
+Primary production route: **Cloudflare Pages** (`dndnamer.pages.dev`, custom domain `dndnamer.com`, Cloudflare DNS active — enables `_headers` CORS rules for `/api/v1/*`, `/embed.js`, and `/embed/widget/*`, plus Brotli & Always-Use-HTTPS).
+Mirror / source-of-truth repo: **GitHub** (`origin/main` at `https://github.com/judemfon26/dndnamer`), which also triggers `.github/workflows/deploy.yml`.
 
-## Local build and verify
-```
-npm run build          # writes dist/ (771 indexable pages at last integration)
+Always deploy to BOTH on every release so Cloudflare Pages and GitHub stay 100% synced:
+
+## Local build, verify, and deploy
+```bash
+node build.js
 node scripts/quality-gate.js
+node --check dist/g.js
+git push origin main
+npx wrangler pages deploy dist --project-name dndnamer
 ```
 
-## Config placeholders (lib/template.js → SITE)
-- `adsenseClient` — live ca-pub ID already set.
-- `ga4Id` — empty = no GA4 tag loaded. Set `G-XXXXXXXXXX` to activate.
-- `pinterestTagId` — empty = no Pinterest tag. Set to activate.
-- `bookAsinPaperback` / `bookAsinEbook` — empty = /book/ shows "coming soon".
-  Set the ASIN when the KDP listing is live; the Amazon buy link appears automatically.
+## Discord Interactions Worker (`dndnamer-discord`)
+- Source generator: `node scripts/build-discord-worker.mjs /tmp/dndnamer-discord-worker.js`
+- Live URL: `https://dndnamer-discord.judemfon26.workers.dev`
+- Bindings: `DISCORD_PUBLIC_KEY` (plain text) and `BANK` (KV namespace `dndnamer-discord-bank`).
 
-## After a deploy
-- Search Console: submit https://dndnamer.com/sitemap.xml, request indexing on
-  /, /book/, /downloads/, /tools/ and top generator pages.
-- Pinterest: claim dndnamer.com, validate Rich Pins.
+## Config (`lib/template.js` → `SITE`)
+- `adsenseClient`: `ca-pub-6956651563030013`
+- `ga4Id`: `G-YF7ZH51WHC`
+- `bookAsinPaperback`: `B0HY9LRC8C` / `bookAsinEbook`: `B0HY9P2WFQ`
+- `mailerLiteAccountId`: `2893675` / `mailerLiteFormId`: `jRaYWU`

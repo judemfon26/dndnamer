@@ -432,7 +432,7 @@ console.log(`indexable surface: ${indexableCount} pages (${indexedGenderCount} f
   const man = JSON.parse(fs2.readFileSync("dist/foundry/module.json", "utf8"));
   if (man.id !== "dndnamer" || man.manifest !== "https://dndnamer.com/foundry/module.json" || man.download !== "https://dndnamer.com/foundry/dndnamer.zip") { console.error("GATE: foundry manifest id/urls wrong"); process.exit(1); }
   const zip = fs2.readFileSync("dist/foundry/dndnamer.zip");
-  if (zip.readUInt32LE(0) !== 0x04034b50 || !zip.includes(Buffer.from("dndnamer/module.json")) || !zip.includes(Buffer.from("dndnamer/scripts/main.js"))) { console.error("GATE: foundry zip malformed"); process.exit(1); }
+  if (zip.readUInt32LE(0) !== 0x04034b50 || !zip.includes(Buffer.from("dndnamer/module.json")) || !zip.includes(Buffer.from("dndnamer/scripts/main.js")) || !zip.includes(Buffer.from("dndnamer/styles/dndnamer.css")) || !zip.includes(Buffer.from("dndnamer/LICENSE"))) { console.error("GATE: foundry zip missing required module files"); process.exit(1); }
   const landing = fs2.readFileSync("dist/foundry/index.html", "utf8");
   if (!landing.includes("https://dndnamer.com/foundry/module.json")) { console.error("GATE: /foundry/ landing missing manifest URL"); process.exit(1); }
   console.log(`foundry module: manifest v${man.version}, zip ${zip.length} bytes, landing present`);

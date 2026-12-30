@@ -1,9 +1,9 @@
 {
   "DNDNAMER": {
-    "Title": "DnDNamer — Fantasy Name Generator",
-    "Open": "Open DnDNamer",
-    "OpenHint": "Generate names from 66 cultures plus taverns, guilds, cities, ships and kingdoms.",
-    "Culture": "Culture",
+    "Title": "DnD Namer — Fantasy Name Generator",
+    "Open": "Open DnD Namer",
+    "OpenHint": "Generate names from 73 character traditions and 16 place generators (89 total), completely offline.",
+    "Culture": "Tradition",
     "Gender": "Gender",
     "Count": "Count",
     "Generate": "Generate names",

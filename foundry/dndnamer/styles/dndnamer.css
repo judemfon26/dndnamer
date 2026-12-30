@@ -1,0 +1,74 @@
+.dndnamer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.25rem;
+}
+
+.dndnamer-form .form-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dndnamer-form .form-group label {
+  font-weight: 700;
+  min-width: 4.5rem;
+}
+
+.dndnamer-form select,
+.dndnamer-form input[type="number"] {
+  flex: 1;
+  min-width: 6rem;
+}
+
+.dndnamer-generate {
+  width: 100%;
+  font-weight: 700;
+  padding: 0.45rem 0.75rem;
+  cursor: pointer;
+}
+
+.dndnamer-results {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.dndnamer-results li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.4rem;
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 4px;
+}
+
+.dndnamer-results li strong {
+  flex: 1;
+  font-size: 0.95rem;
+}
+
+.dndnamer-results button {
+  width: auto;
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+}
+
+.dndnamer-chat h3 {
+  margin: 0 0 0.35rem;
+}
+
+.dndnamer-chat ul {
+  margin: 0 0 0.4rem;
+  padding-left: 1.1rem;
+}

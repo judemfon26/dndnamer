@@ -4,6 +4,11 @@
 export const CHANGELOG = [
   {
     date: "2026-12-30",
+    title: "Foundry VTT v0.2.0, Discord bot server bank, Data Report charts and 15 custom social cards",
+    body: `Synced both the offline <a href="/foundry/">Foundry VTT module (v0.2.0)</a> and the <a href="/discord/">Discord bot</a> to all 89 naming traditions (73 character cultures and 16 place &amp; item generators). Added the missing stylesheet and MIT license to the Foundry package, enabled Cloudflare KV storage for Discord's <code>/bank</code> commands, rebuilt <code>/discord/</code> with full site navigation and command docs, added three interactive-free SVG charts plus a downloadable 1800&times;1200 CC BY 4.0 infographic to <a href="/data-report/">The Sound of Fantasy Names</a>, and shipped 15 custom Open Graph cards for our newest generators and integrations.`,
+  },
+  {
+    date: "2026-12-30",
     title: "10 new generators, inline generator filters, homepage search and 50 flagship gender pages",
     body: `Ten high-demand generators join the site — Human, High Elf, Wood Elf, Rogue, Cleric, Druid, Deity, Magic Item, Fantasy World and Fantasy Shop — bringing the library to 89 phonetically grounded traditions. Every character generator now includes live inline Gender, Format (first name or full name) and Length controls right inside the tool with zero page reloads, and the homepage adds instant search and category tabs. We also upgraded and indexed 50 flagship male and female naming pages across our top 25 races with pronunciation tables, surname guidance and FAQs, split letter pages into their own sitemap, and linked both the Foundry VTT module and Discord bot directly from site navigation.`,
   },

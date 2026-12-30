@@ -1,11 +1,28 @@
-# DnDNamer — Fantasy Name Generator (Foundry module v0.1.0)
+# DnD Namer — Fantasy Name Generator (Foundry VTT Module v0.2.0)
 
-Generate names inside Foundry from each tradition's documented phonetics:
-66 cultures plus taverns, guilds, cities, ships and kingdoms. Save to the
-campaign bank or drop names straight into Actors, Journals and chat.
+Generate fantasy names inside Foundry VTT from each tradition's documented phonetics: **73 character traditions** (Elf, High Elf, Wood Elf, Dwarf, Orc, Tiefling, Dragonborn, Human, Rogue, Cleric, Druid, Deity, and more) plus **16 place and item generators** (Tavern, Guild, City, Ship, Kingdom, Village, Dungeon, Castle, Forest, Mountain, Island, Temple, River, Magic Item, Fantasy World, and Fantasy Shop).
 
-Open via Settings > DnDNamer, or macro: `game.dndnamer.open()`.
-Full generators and guides: https://dndnamer.com
+Save names to a world campaign bank, copy them, or drop them straight into Actors, Journals, and chat.
 
-Unofficial fan tool, not affiliated with any game publisher. Names are
-generated locally; the module makes no network calls and collects no data.
+## Install
+
+In Foundry VTT, open **Add-on Modules → Install Module** and paste the manifest URL:
+
+```
+https://dndnamer.com/foundry/module.json
+```
+
+## Usage
+
+- Open via **Settings → DnD Namer**
+- Or run a macro: `game.dndnamer.open()`
+- Script API: `game.dndnamer.generate("tiefling", "female", 5)`
+
+## Privacy & License
+
+- **100% offline:** Names are generated locally with zero network requests and zero analytics.
+- **System-agnostic:** Works in D&D 5e, Pathfinder 2e, and any other Foundry VTT game system.
+- **License:** MIT License (see `LICENSE`).
+- Full generators, meanings, and naming guides: https://dndnamer.com/foundry/
+
+Unofficial fan tool, not affiliated with any game publisher.

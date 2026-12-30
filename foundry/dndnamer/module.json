@@ -1,1 +1,36 @@
-{"authors":[{"name":"DnDNamer","url":"https://dndnamer.com"}],"compatibility":{"minimum":"11","verified":"11"},"description":"Generate fantasy names inside Foundry from each tradition's documented phonetics: 66 cultures plus taverns, guilds, cities, ships and kingdoms. Save names to a campaign bank, drop them into Actors, Journals or chat. Unofficial fan tool, not affiliated with any game publisher. Full generators at dndnamer.com.","download":"https://dndnamer.com/foundry/dndnamer.zip","esmodules":["scripts/main.js"],"id":"dndnamer","languages":[{"lang":"en","name":"English","path":"lang/en.json"}],"license":"See README.md in the module folder","manifest":"https://dndnamer.com/foundry/module.json","readme":"README.md","styles":["styles/dndnamer.css"],"title":"DnDNamer — Fantasy Name Generator","url":"https://dndnamer.com","version":"0.1.0"}
+{
+  "id": "dndnamer",
+  "title": "DnD Namer — Fantasy Name Generator",
+  "description": "Generate fantasy names inside Foundry VTT from each tradition's documented phonetics: 73 character traditions and 16 place generators (89 total). Save to a campaign bank or drop straight into Actors, Journals, and chat. 100% offline, system-agnostic, unofficial fan tool.",
+  "version": "0.2.0",
+  "compatibility": {
+    "minimum": "11",
+    "verified": "12"
+  },
+  "authors": [
+    {
+      "name": "Jude Akpan (DnD Namer)",
+      "url": "https://dndnamer.com",
+      "email": "hello@dndnamer.com"
+    }
+  ],
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/dndnamer.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "url": "https://dndnamer.com/foundry/",
+  "manifest": "https://dndnamer.com/foundry/module.json",
+  "download": "https://dndnamer.com/foundry/dndnamer.zip",
+  "readme": "https://github.com/judemfon26/dndnamer/blob/main/foundry/dndnamer/README.md",
+  "license": "https://github.com/judemfon26/dndnamer/blob/main/foundry/dndnamer/LICENSE",
+  "bugs": "https://github.com/judemfon26/dndnamer/issues"
+}

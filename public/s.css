@@ -248,6 +248,17 @@ body.has-book-sticky #fab{bottom:calc(4.6rem + env(safe-area-inset-bottom))}
 .bank-draw-label{font-size:.76rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--acc-text)}
 .bank-draw-result strong{font-family:var(--font-display);font-size:1.7rem;line-height:1.2}
 .bank-draw-result span:last-child{color:var(--text-2)}
+
+/* ---------- Data Report charts + Discord CTA ---------- */
+.dr-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin:1.1rem 0 1.3rem}
+.dr-kpi-row div{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:.8rem .7rem;text-align:center;box-shadow:var(--sh-rest)}
+.dr-kpi-row strong{display:block;font-family:var(--font-display);font-size:1.45rem;line-height:1.15;color:var(--acc-text)}
+.dr-kpi-row span{font-size:.74rem;font-weight:800;color:var(--text-3);text-transform:uppercase;letter-spacing:.04em}
+.dr-fig{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem 1rem .75rem;margin:1.25rem 0;box-shadow:var(--sh-rest)}
+.dr-fig figcaption{font-size:.9rem;color:var(--text-2);margin-bottom:.65rem}
+.dr-fig svg{display:block;width:100%;height:auto;font-family:var(--font-ui)}
+.discord-cta{text-align:center;margin:1.2rem 0 1.6rem}
+.discord-cta .reroll{text-decoration:none}
 .bank-form{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;align-items:end}
 .bank-form-wide{grid-column:span 2}
 .bank-inline-form{display:flex;gap:.6rem;align-items:end;margin-top:.9rem}

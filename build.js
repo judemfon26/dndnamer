@@ -121,6 +121,7 @@ const write = (route, html, { indexable = true } = {}) => {
   if (indexable) urls.push(route.endsWith("/") ? route : route + "/");
 };
 const slug = k => k.replace(/_/g, "-");
+const ogFor = file => fs.existsSync(path.join("public/og", file)) ? `/og/${file}` : "/og/default.jpg";
 const nameList = (names, cls = "names") =>
   `<ul class="${cls}">${names.map(n => `<li>${n}</li>`).join("")}</ul>`;
 
@@ -290,7 +291,7 @@ for (const [key, R] of Object.entries(RACES)) {
     desc: R.sep
       ? `Free ${R.label.toLowerCase()} name generator with meanings and conventions. Create ${R.label.toLowerCase()} names like ${R.seeds.slice(0,3).join(", ")} for D&D, RPGs and fantasy worldbuilding. No signup.`
       : `Free ${R.label.toLowerCase()} name generator with male, female and neutral names like ${R.seeds.slice(0,3).join(", ")}. Built on real ${R.label.toLowerCase()} naming conventions for D&D and fantasy. No signup.`,
-    canonical: `/${s}-name-generator/`, ogImage: SEO20_BASE[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
+    canonical: `/${s}-name-generator/`, ogImage: ogFor(`${s}-name-generator.jpg`),
     h1: `${R.label} Name Generator`,
     crumbs,
     schema: seoSchema(s, R) || { "@context":"https://schema.org","@type":"WebApplication",
@@ -352,7 +353,7 @@ ${related(key)}`;
         ? `Free ${g} ${R.label.toLowerCase()} name generator built on real phonetics. Roll ${g} ${R.label.toLowerCase()} names, surnames, syllable guides & D&D character ideas.`
         : `Free generator for ${g} ${R.label.toLowerCase()} names. Perfect for D&D characters, fantasy novels and RPG campaigns.`,
       canonical: `/${s}-name-generator/${g}/`,
-      ogImage: SEO20_BASE[s+"-name-generator"] ? `/og/${s}-name-generator.jpg` : "/og/default.jpg",
+      ogImage: ogFor(`${s}-name-generator.jpg`),
       h1: `${G} ${R.label} Name Generator`,
       crumbs: [{href:"/",label:"Home"},{href:`/${s}-name-generator/`,label:`${R.label} names`},{label:G}],
       schema: isFlagship ? {"@context":"https://schema.org","@graph":[
@@ -883,7 +884,7 @@ fs.writeFileSync(path.join(OUT,"404.html"), page({
 write("/embed", page({
   title: `Embed a Free Fantasy Name Generator | ${SITE.name}`,
   desc: `Add a free DnD Namer fantasy name generator to your blog, campaign site or forum with one script tag. Culture, gender, count, theme and picker options. Attribution link included.`,
-  canonical: "/embed/", h1: "Embed a Name Generator",
+  canonical: "/embed/", ogImage: ogFor("embed.jpg"), h1: "Embed a Name Generator",
   crumbs: [{href:"/",label:"Home"},{label:"Embed"}],
   schema: {"@type":"WebApplication",name:"DnD Namer Embed Widget",url:`https://${SITE.domain}/embed/`,applicationCategory:"GameApplication",operatingSystem:"Any",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
   body: `<p class="lede">Put a free fantasy name generator on your campaign blog, worldbuilding site or forum. One script tag, no signup, names from the documented phonetics of each tradition, with an attribution link back to the full generator. Developers who want the raw pools instead can use the free <a href="/api/">DnD Namer API</a>.</p>
@@ -910,7 +911,7 @@ write("/embed/widget", fs.readFileSync("lib/embed-widget.html", "utf8"), { index
 write("/api", page({
   title: `DnD Namer API — Free Fantasy Name JSON | ${SITE.name}`,
   desc: `Free static JSON name pools for every DnD Namer culture, plus an embeddable generator widget. No key, no signup, attribution link required.`,
-  canonical: "/api/", h1: "DnD Namer API and Embed",
+  canonical: "/api/", ogImage: ogFor("api.jpg"), h1: "DnD Namer API and Embed",
   crumbs: [{href:"/",label:"Home"},{label:"API"}],
   schema: {"@type":"TechArticle",headline:"DnD Namer API and Embed",author:{"@type":"Organization",name:SITE.name},dateModified:CHANGELOG[0].date},
   body: `<p class="lede">Free fantasy and RPG name pools as static JSON, plus an embeddable generator widget for blogs, campaign sites, forums and tools. Names follow the documented phonetics of each naming tradition, from elf and tiefling to tavern and guild. API v1 is static JSON with no key and no signup; a visible attribution link is required.</p>
@@ -996,16 +997,49 @@ print(random.choice(data["pools"]["neutral"]))</code></pre>
 
 
 // Foundry module landing (manifest + zip generated below into dist/foundry/)
+const foundryCharCount = Object.values(RACES).filter(r => !r.sep).length;
+const foundryPlaceCount = Object.values(RACES).filter(r => !!r.sep).length;
+const foundryTotalCount = foundryCharCount + foundryPlaceCount;
 write("/foundry", page({
   title:`DnD Namer for Foundry VTT | ${SITE.name}`,
-  desc:`Free Foundry VTT module: generate fantasy names for 66 cultures plus taverns, guilds, cities, ships and kingdoms inside your world. Manifest install, no signup.`,
-  canonical:"/foundry/", h1:"DnD Namer for Foundry VTT",
+  desc:`Free Foundry VTT module: generate fantasy names for ${foundryCharCount} character traditions and ${foundryPlaceCount} place generators inside your world. 100% offline, no signup.`,
+  canonical:"/foundry/", ogImage: ogFor("foundry.jpg"), h1:"DnD Namer for Foundry VTT",
   crumbs:[{href:"/",label:"Home"},{label:"Foundry module"}],
-  schema:{"@type":"WebApplication",name:"DnD Namer Foundry Module",url:`https://${SITE.domain}/foundry/`,applicationCategory:"GameApplication",operatingSystem:"Foundry VTT",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
-  body:`<p class="lede">Generate names inside Foundry from each tradition's documented phonetics: 66 cultures plus taverns, guilds, cities, ships and kingdoms. Save names to a campaign bank, or drop them straight into Actors, Journals and chat. Free, no signup, and the module makes no network calls.</p>
-<section class="prose"><h2>Install by manifest URL</h2><p>In Foundry, open Add-on Modules, choose Install Module, and paste this manifest URL:</p><pre><code>https://${SITE.domain}/foundry/module.json</code></pre><p>Prefer a manual install. Download <a href="/foundry/dndnamer.zip">dndnamer.zip</a>, unzip it into your Foundry Data/modules folder so the folder is named dndnamer, then enable DnD Namer in your world module settings.</p></section>
-<section class="prose"><h2>Using it at the table</h2><p>Open the generator from Settings, then DnD Namer, pick a culture or place type, choose gender and count, and generate. Each name can be copied, saved to the campaign bank, turned into an Actor, added to a Journal, or posted to chat for the whole table. Macros can call game.dndnamer.generate, game.dndnamer.open and game.dndnamer.bank, so a hotbar button can name the next innkeeper mid-scene without breaking flow.</p><p>The module is system-agnostic, stores only names you explicitly save in your world settings, and collects no data. Names follow the same phonetic rules as the generators on this site, so a tiefling generated in Foundry sounds like a tiefling from the <a href="/tiefling-name-generator/">tiefling generator</a>, and the full meanings, conventions and guides stay one click away.</p></section>
-<section class="prose"><h2>More tools for game masters</h2><p>Pair the module with the <a href="/bank/">Saved Name Bank</a> for session prep, the <a href="/tools/">DM tools</a> for NPCs, taverns, loot and quest hooks, the <a href="/api/">name API and embed widget</a> for your campaign site, and the <a href="/book/">10,000 Fantasy Names book</a> for an offline library at the table. Unofficial fan tool, not affiliated with any game publisher. Corrections and requests: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>.</p></section>`
+  schema:{"@type":"WebApplication",name:"DnD Namer Foundry Module",url:`https://${SITE.domain}/foundry/`,applicationCategory:"GameApplication",operatingSystem:"Foundry VTT",softwareVersion:"0.2.0",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
+  body:`<p class="lede">Generate names inside Foundry VTT from each tradition's documented phonetics: <strong>${foundryCharCount} character traditions and ${foundryPlaceCount} place generators (${foundryTotalCount} total)</strong>. Save names to a world campaign bank, or drop them straight into Actors, Journals and chat. Free, no signup, and 100% offline with zero network calls.</p>
+<section class="prose"><h2>Install by manifest URL</h2><p>In Foundry VTT (v11 or v12), open <strong>Add-on Modules</strong>, choose <strong>Install Module</strong>, and paste this manifest URL:</p><pre><code>https://${SITE.domain}/foundry/module.json</code></pre><p>Prefer a manual install? Download <a href="/foundry/dndnamer.zip">dndnamer.zip</a> (v0.2.0), unzip it into your Foundry <code>Data/modules</code> folder so the folder is named <code>dndnamer</code>, then enable DnD Namer in your world module settings.</p></section>
+<section class="prose"><h2>Using it at the table</h2><p>Open the generator from <strong>Settings &rarr; DnD Namer</strong>, pick any of the ${foundryCharCount} character traditions or ${foundryPlaceCount} place and item generators (taverns, guilds, cities, ships, kingdoms, villages, dungeons, castles, forests, mountains, islands, temples, rivers, magic items, fantasy worlds and shops), choose gender and count, and generate. Each name can be copied, saved to the world campaign bank, turned into an Actor, added to a Journal, or posted to chat for the whole table. Macros can call <code>game.dndnamer.generate("tiefling", "female", 5)</code>, <code>game.dndnamer.open()</code> and <code>game.dndnamer.bank</code>, so a hotbar button can name the next innkeeper mid-scene without breaking flow.</p><p>The module is system-agnostic (D&amp;D 5e, Pathfinder 2e, and any other system), MIT-licensed, stores only names you explicitly save in your world settings, and collects no data. Names follow the same phonetic rules as the generators on this site, so a tiefling generated in Foundry sounds like a tiefling from the <a href="/tiefling-name-generator/">tiefling generator</a>, and the full meanings, conventions and guides stay one click away.</p></section>
+<section class="prose"><h2>More tools for game masters</h2><p>Pair the module with the <a href="/discord/">DnD Namer Discord Bot</a> for online servers, the <a href="/bank/">Saved Name Bank</a> for session prep, the <a href="/tools/">DM tools</a> for NPCs, taverns, loot and quest hooks, the <a href="/api/">name API and embed widget</a> for your campaign site, and the <a href="/book/">10,000 Fantasy Names book</a> for an offline library at the table. Unofficial fan tool, not affiliated with any game publisher. Source and issues: <a href="https://github.com/judemfon26/dndnamer/tree/main/foundry/dndnamer" rel="noopener">GitHub</a> · Corrections: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>.</p></section>`
+}));
+
+// Discord bot landing page — uses full site chrome, GA4, AdSense, Terms & Privacy links
+write("/discord", page({
+  title: `DnD Namer Discord Bot — Free RPG Name Bot`,
+  desc: `Add the free DnD Namer Discord bot to your server. Roll authentic fantasy names across ${foundryTotalCount} traditions, instant NPCs, taverns, and a shared server name bank.`,
+  canonical: "/discord/", ogImage: ogFor("discord.jpg"), h1: "DnD Namer Discord Bot",
+  crumbs: [{href:"/",label:"Home"},{label:"Discord bot"}],
+  schema: {"@type":"WebApplication",name:"DnD Namer Discord Bot",url:`https://${SITE.domain}/discord/`,applicationCategory:"GameApplication",operatingSystem:"Discord",offers:{"@type":"Offer",price:"0",priceCurrency:"USD"}},
+  body: `<p class="lede">Bring all <strong>${foundryTotalCount} DnD Namer naming traditions</strong> (${foundryCharCount} character cultures and ${foundryPlaceCount} place and item generators) straight into your Discord campaign server. Roll names, improvise NPCs with story hooks, and save keepers to your server's shared campaign bank with slash commands — free, no signup, and zero message reading.</p>
+<div class="discord-cta card">
+  <a class="reroll" href="https://discord.com/oauth2/authorize?client_id=1587605022500458519&amp;permissions=2147503104&amp;integration_type=0&amp;scope=bot+applications.commands" rel="noopener">Add DnD Namer to Discord</a>
+  <p class="hint">Slash commands only · No admin permission required · Works in servers &amp; threads</p>
+</div>
+<section class="prose"><h2>Slash commands</h2>
+<table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>/name</code></td><td>Roll 1–20 names for any of the ${foundryTotalCount} traditions with live autocomplete and optional gender filter.</td></tr>
+<tr><td><code>/npc</code></td><td>Generate an instant table-ready NPC with a phonetically accurate name, race, role, and story hook.</td></tr>
+<tr><td><code>/tavern</code>, <code>/guild</code>, <code>/city</code>, <code>/ship</code>, <code>/kingdom</code></td><td>Roll compound place names built from historical signage, trade charter, and toponym grammar.</td></tr>
+<tr><td><code>/bank save | list | remove | export</code></td><td>Save favourite names with optional campaign notes to your server's shared name bank, or export as Markdown.</td></tr>
+<tr><td><code>/cultures</code></td><td>View every supported character culture and place tradition.</td></tr>
+<tr><td><code>/about</code></td><td>Quick command help and links to the full generators, privacy policy, and terms.</td></tr>
+</tbody></table>
+<h2>Built for live online tabletop sessions</h2>
+<p>Every command runs the same deterministic phonetic engine that powers DnD Namer's ${foundryTotalCount} web generators. Elf names keep their flowing liquid vowels, dwarf names stay blunt and forge-ready, tiefling names balance infernal cadence against virtue names, and places like taverns, guilds, cities, dungeons and fantasy shops read like real locations on a campaign map. Each reply links straight to the full tradition page when you want meanings, pronunciation notes, or deeper inspiration.</p>
+<p>Use <code>/npc</code> when your party walks into an unplanned shop and asks the clerk's name, <code>/tavern</code> when they need an inn sign in five seconds, and <code>/bank save</code> so nobody forgets who the suspicious dockmaster was three sessions later.</p>
+<h2>Privacy, permissions and terms</h2>
+<p>DnD Namer operates strictly via Discord's signed slash-command Interactions API. It requests no Administrator permissions, has no Message Content intent, and <strong>never reads channel messages</strong>. The only data stored is what your table explicitly saves using <code>/bank save</code> (which you can remove any time with <code>/bank remove</code>). Full details live in our <a href="/privacy/">Privacy Policy</a> and <a href="/terms/">Terms of Service</a>. Support and bug reports: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>.</p>
+<h2>More tabletop integrations</h2>
+<p>Running Foundry VTT? Install our offline <a href="/foundry/">Foundry VTT module</a>. Building a campaign wiki or custom bot? Use our <a href="/embed/">embeddable widget</a> or <a href="/api/">free static JSON API</a>, or keep the <a href="/book/">10,000 Fantasy Names book</a> beside your GM screen. Unofficial fan tool, not affiliated with Wizards of the Coast or Discord.</p></section>`
 }));
 
 
@@ -1015,6 +1049,7 @@ write("/foundry", page({
 const DR = computeDataReport();
 const drRows = DR.rows;
 const drChar = drRows.filter(r => !r.compound);
+const drPlaces = drRows.filter(r => r.compound);
 const drBy = k => drRows.find(r => r.key === k);
 const drLink = r => `<a href="/${slug(r.key)}-name-generator/">${r.label}</a>`;
 const drTop = (list, n) => [...list].slice(0, n);
@@ -1022,42 +1057,140 @@ const drVowelHi = drTop([...drRows].sort((a,b)=>b.vowelPct-a.vowelPct), 5);
 const drVowelLo = drTop([...drRows].sort((a,b)=>a.vowelPct-b.vowelPct), 5);
 const drLong = drTop([...drChar].sort((a,b)=>b.avgLen-a.avgLen), 5);
 const drShort = drTop([...drChar].sort((a,b)=>a.avgLen-b.avgLen), 5);
-const drEndings = drTop([...drRows].sort((a,b)=>b.topEndingPct-a.topEndingPct), 6);
+const drLongPlace = drTop([...drPlaces].sort((a,b)=>b.avgLen-a.avgLen), 5);
+const drEndings = drTop([...drRows].sort((a,b)=>b.topEndingPct-a.topEndingPct), 8);
+const drNarrow = drTop([...drRows].sort((a,b)=>a.firstLetters-b.firstLetters), 5);
+const drCharAvgLen = (drChar.reduce((s, r) => s + r.avgLen, 0) / drChar.length).toFixed(1);
 const drParty = ["elf","dwarf","orc","tiefling","dragonborn","halfling"].map(drBy);
 const drPairTable = (left, right, lHead, rHead, val) => `<table><thead><tr><th>${lHead}</th><th>${val}</th><th>${rHead}</th><th>${val}</th></tr></thead><tbody>${left.map((r,i)=>`<tr><td>${drLink(r)}</td><td>${r._v}</td><td>${drLink(right[i])}</td><td>${right[i]._v}</td></tr>`).join("")}</tbody></table>`;
 drVowelHi.forEach(r=>r._v=r.vowelPct.toFixed(1)+"%"); drVowelLo.forEach(r=>r._v=r.vowelPct.toFixed(1)+"%");
 const drVowelTable = drPairTable(drVowelHi, drVowelLo, "Most vowels", "Fewest vowels", "Vowel share");
 drLong.forEach(r=>r._v=r.avgLen.toFixed(2)); drShort.forEach(r=>r._v=r.avgLen.toFixed(2));
 const drLenTable = drPairTable(drLong, drShort, "Longest", "Shortest", "Avg letters");
+
+// Build-time inline SVG charts (zero JS, dark-mode safe via CSS variables)
+function drVowelSvg() {
+  const hi = drTop([...drRows].sort((a,b)=>b.vowelPct-a.vowelPct), 7);
+  const lo = drTop([...drRows].sort((a,b)=>a.vowelPct-b.vowelPct), 7).reverse();
+  const items = [...hi.map(r=>({...r, grp:"hi"})), null, ...lo.map(r=>({...r, grp:"lo"}))];
+  const W = 760, x0 = 148, x1 = 695, cw = x1 - x0, rowH = 26, topPad = 30;
+  const H = topPad + items.length * rowH + 28;
+  const mx = x0 + (cw * (DR.totals.avgVowelPct / 60));
+  let body = `<line x1="${mx.toFixed(1)}" y1="18" x2="${mx.toFixed(1)}" y2="${H-22}" stroke="var(--acc-text)" stroke-dasharray="4 4" stroke-width="1.5" opacity=".75"/>`
+    + `<text x="${(mx+5).toFixed(1)}" y="15" font-size="11" font-weight="700" fill="var(--acc-text)">Mean ${DR.totals.avgVowelPct.toFixed(1)}%</text>`;
+  items.forEach((it, idx) => {
+    const y = topPad + idx * rowH;
+    if (!it) {
+      body += `<line x1="12" y1="${y+11}" x2="${W-12}" y2="${y+11}" stroke="var(--border)" stroke-width="1"/>`;
+      return;
+    }
+    const bw = Math.max(8, cw * (it.vowelPct / 60));
+    const fill = it.grp === "hi" ? "var(--acc-deep)" : "var(--acc2)";
+    body += `<text x="${x0-10}" y="${y+15}" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">${it.label}</text>`
+      + `<rect x="${x0}" y="${y+3}" width="${bw.toFixed(1)}" height="16" rx="4" fill="${fill}" opacity=".9"/>`
+      + `<text x="${(x0+bw+7).toFixed(1)}" y="${y+15}" font-size="12" font-weight="700" fill="var(--text-2)">${it.vowelPct.toFixed(1)}%</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Vowel share spectrum across the most and least vowel-heavy fantasy naming traditions">${body}</svg>`;
+}
+
+function drScatterSvg() {
+  const W = 760, H = 330, padL = 56, padR = 26, padT = 24, padB = 42;
+  const minX = 4.5, maxX = 10.0, minY = 1.6, maxY = 4.8;
+  const sx = v => padL + ((v - minX) / (maxX - minX)) * (W - padL - padR);
+  const sy = v => H - padB - ((v - minY) / (maxY - minY)) * (H - padT - padB);
+  const callouts = new Set(["samurai","bugbear","tabaxi","rogue","elf","dwarf","orc","aarakocra","wood_elf","gnome"]);
+  let grid = "";
+  for (const gx of [5,6,7,8,9,10]) {
+    const x = sx(gx).toFixed(1);
+    grid += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="var(--border)" stroke-width="1"/>`
+      + `<text x="${x}" y="${H-padB+18}" text-anchor="middle" font-size="11" fill="var(--text-3)">${gx}</text>`;
+  }
+  for (const gy of [2,2.5,3,3.5,4,4.5]) {
+    const y = sy(gy).toFixed(1);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-width="1"/>`
+      + `<text x="${padL-8}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--text-3)">${gy.toFixed(1)}</text>`;
+  }
+  grid += `<text x="${(padL+W-padR)/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-2)">Average letters per name (73 character traditions)</text>`
+    + `<text x="16" y="${(padT+H-padB)/2}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-2)" transform="rotate(-90 16 ${(padT+H-padB)/2})">Avg syllables</text>`;
+  const dots = drChar.map(r => {
+    const x = sx(r.avgLen), y = sy(r.avgSyllables);
+    const hi = callouts.has(r.key);
+    const fill = r.vowelPct >= 42 ? "var(--acc-deep)" : (r.vowelPct <= 35 ? "var(--acc2)" : "var(--text-3)");
+    const dx = r.key === "gnome" ? -8 : (r.key === "tabaxi" ? -8 : 8);
+    const anchor = (r.key === "gnome" || r.key === "tabaxi") ? "end" : "start";
+    const dy = r.key === "dwarf" ? 13 : (r.key === "orc" ? -7 : 4);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hi?5.2:3.6}" fill="${fill}" opacity="${hi?.95:.55}"><title>${r.label}: ${r.avgLen} letters, ${r.avgSyllables} syllables, ${r.vowelPct}% vowels</title></circle>`
+      + (hi ? `<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" fill="var(--text)">${r.label}</text>` : "");
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot comparing average name length to average syllables across 73 fantasy character naming traditions">${grid}${dots}</svg>`;
+}
+
+function drEndingsSvg() {
+  const top8 = drEndings.slice(0, 8);
+  const W = 760, x0 = 178, x1 = 695, cw = x1 - x0, rowH = 29, topPad = 14;
+  const H = topPad + top8.length * rowH + 14;
+  const bars = top8.map((r, i) => {
+    const y = topPad + i * rowH;
+    const bw = Math.max(10, cw * (r.topEndingPct / 70));
+    return `<text x="${x0-10}" y="${y+16}" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">${r.label} (${r.topEnding})</text>`
+      + `<rect x="${x0}" y="${y+4}" width="${bw.toFixed(1)}" height="17" rx="4" fill="#0D9488" opacity=".9"/>`
+      + `<text x="${(x0+bw+8).toFixed(1)}" y="${y+16}" font-size="12" font-weight="700" fill="var(--text-2)">${r.topEndingPct.toFixed(1)}%</text>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Top 8 fantasy naming traditions with the most concentrated signature endings">${bars}</svg>`;
+}
+
+const drAara = drBy("aarakocra"), drBug = drBy("bugbear"), drElf = drBy("elf"), drOrc = drBy("orc");
+const drAngel = drBy("angel"), drRoman = drBy("roman"), drChinese = drBy("chinese"), drAztec = drBy("aztec");
+const drSam = drBy("samurai"), drYuan = drBy("yuan_ti") || drBy("yuan-ti"), drDwarf = drBy("dwarf");
 write("/data-report", page({
   title: `The Sound of Fantasy Names — ${DR.totals.namesAnalysed.toLocaleString("en-US")} Names Measured | ${SITE.name}`,
-  desc: `We measured ${DR.totals.namesAnalysed.toLocaleString("en-US")} generated fantasy names across ${DR.generators} traditions: average length, syllables, vowel share and signature endings. Elf names are 42.2% vowels, orc names 35.6%. Full dataset free to download and cite.`,
-  canonical: "/data-report/", h1: "The Sound of Fantasy Names",
+  desc: `We measured ${DR.totals.namesAnalysed.toLocaleString("en-US")} generated fantasy names across ${DR.generators} traditions: average length, syllables, vowel share and signature endings. Elf names are ${drElf.vowelPct.toFixed(1)}% vowels, orc names ${drOrc.vowelPct.toFixed(1)}%. Full dataset free to download and cite.`,
+  canonical: "/data-report/", ogImage: ogFor("data-report.jpg"), h1: "The Sound of Fantasy Names",
   crumbs: [{href:"/",label:"Home"},{label:"Data report"}],
   schema: {"@graph":[
-    {"@type":"Article",headline:"The Sound of Fantasy Names — DnD Namer Data Report",description:`Phonetics analysis of ${DR.totals.namesAnalysed.toLocaleString("en-US")} generated fantasy names across ${DR.generators} naming traditions.`,datePublished:"2026-12-29",dateModified:CHANGELOG[0].date,author:{"@id":`https://${SITE.domain}/#organization`},publisher:{"@id":`https://${SITE.domain}/#organization`},mainEntityOfPage:`https://${SITE.domain}/data-report/`,image:`https://${SITE.domain}/og/default.jpg`},
+    {"@type":"Article",headline:"The Sound of Fantasy Names — DnD Namer Data Report",description:`Phonetics analysis of ${DR.totals.namesAnalysed.toLocaleString("en-US")} generated fantasy names across ${DR.generators} naming traditions.`,datePublished:"2026-12-29",dateModified:CHANGELOG[0].date,author:{"@id":`https://${SITE.domain}/#organization`},publisher:{"@id":`https://${SITE.domain}/#organization`},mainEntityOfPage:`https://${SITE.domain}/data-report/`,image:`https://${SITE.domain}/og/data-report.jpg`},
     {"@type":"Dataset",name:"DnD Namer fantasy name phonetics dataset",description:`Per-tradition length, syllable, vowel-share, first-letter and ending statistics for ${DR.generators} fantasy naming traditions, from ${DR.totals.namesAnalysed.toLocaleString("en-US")} deterministically generated names.`,url:`https://${SITE.domain}/data-report/`,license:"https://creativecommons.org/licenses/by/4.0/",creator:{"@id":`https://${SITE.domain}/#organization`},distribution:[
       {"@type":"DataDownload",encodingFormat:"text/csv",contentUrl:`https://${SITE.domain}/data-report/stats.csv`},
       {"@type":"DataDownload",encodingFormat:"application/json",contentUrl:`https://${SITE.domain}/data-report/stats.json`}]}
   ]},
-  body: `<p class="lede">We analysed the output of all ${DR.generators} DnD Namer generators — <strong>${DR.totals.namesAnalysed.toLocaleString("en-US")} generated names</strong>, up to ${DR.samplePerGenerator} per tradition, produced with the same deterministic engine and pronounceability filters the live site ships. The average fantasy name is <strong>${DR.totals.avgLen.toFixed(1)} letters and ${DR.totals.avgSyllables.toFixed(1)} syllables</strong>. Vowel share is the fingerprint: <a href="/aarakocra-name-generator/">aarakocra</a> names are 53.9% vowels, <a href="/bugbear-name-generator/">bugbear</a> names 26.7%, <a href="/elf-name-generator/">elf</a> names 42.2% and <a href="/orc-name-generator/">orc</a> names 35.6%.</p>
+  body: `<p class="lede">We analysed the output of all ${DR.generators} DnD Namer generators — <strong>${DR.totals.namesAnalysed.toLocaleString("en-US")} generated names</strong>, up to ${DR.samplePerGenerator} per tradition, produced with the same deterministic engine and pronounceability filters the live site ships. The average fantasy name is <strong>${DR.totals.avgLen.toFixed(1)} letters and ${DR.totals.avgSyllables.toFixed(1)} syllables</strong>. Vowel share is the fingerprint: ${drLink(drAara)} names are ${drAara.vowelPct.toFixed(1)}% vowels, ${drLink(drBug)} names ${drBug.vowelPct.toFixed(1)}%, ${drLink(drElf)} names ${drElf.vowelPct.toFixed(1)}% and ${drLink(drOrc)} names ${drOrc.vowelPct.toFixed(1)}%.</p>
+<div class="dr-kpi-row">
+  <div><strong>${DR.totals.namesAnalysed.toLocaleString("en-US")}</strong><span>Names measured</span></div>
+  <div><strong>${DR.generators}</strong><span>Traditions</span></div>
+  <div><strong>${DR.totals.avgLen.toFixed(1)}</strong><span>Avg letters</span></div>
+  <div><strong>${DR.totals.avgSyllables.toFixed(1)}</strong><span>Avg syllables</span></div>
+  <div><strong>${DR.totals.avgVowelPct.toFixed(1)}%</strong><span>Mean vowel share</span></div>
+</div>
+<figure class="dr-fig">
+  <figcaption><strong>Chart 1 — Vowel Share Spectrum:</strong> Top 7 lyrical vs. bottom 7 consonant-heavy traditions (dashed line = ${DR.totals.avgVowelPct.toFixed(1)}% mean).</figcaption>
+  ${drVowelSvg()}
+</figure>
 <section class="prose"><h2>Headline findings</h2>
-<p><strong>Names built to be shouted across a table converge on two to three syllables.</strong> Across the ${drChar.length} character traditions, excluding compound place names like taverns and guilds, the average name runs 7.5 letters. Almost every tradition lands in the same speakable band, whatever its source language.</p>
+<p><strong>Names built to be shouted across a table converge on two to three syllables.</strong> Across the ${drChar.length} character traditions, excluding compound place names like taverns and guilds, the average name runs ${drCharAvgLen} letters. Almost every tradition lands in the same speakable band, whatever its source language.</p>
 <p><strong>Vowel share explains the music.</strong> A tradition above 42% vowels reads lyrical or ceremonial; below 35% it reads hard, martial or monstrous. Most naming disappointment is a vowel-share mismatch, not a bad name: the player wanted an elf and picked a name with an orc's consonant load.</p>
-<p><strong>Endings carry identity.</strong> 63% of <a href="/angel-name-generator/">angel</a> names end in -el, the theophoric suffix behind Ariel and Gabriel. <a href="/roman-name-generator/">Roman</a> names end in -us 41% of the time, <a href="/chinese-name-generator/">Chinese</a> names in -ng 42%, <a href="/aztec-name-generator/">Aztec</a> names in the Nahuatl -tl 31%. A tradition is often recognisable from its last two letters alone, which is why the ending matters more than the opening when you build a name by hand.</p>
-<p><strong>Some traditions barely use the alphabet.</strong> <a href="/yuan-ti-name-generator/">Yuan-ti</a> names open with only 6 different first letters; <a href="/dwarf-name-generator/">dwarf</a> names with 9. Place generators use 24 to 25. Narrow openings are a feature: a people whose names all start with the same handful of sounds reads as one culture instantly, with no exposition required.</p>
-<p><strong>Length follows lifestyle, and syllables are not length.</strong> The longest character names belong to <a href="/tabaxi-name-generator/">tabaxi</a> (9.5 letters, descriptive compounds), <a href="/kenku-name-generator/">kenku</a> (9.2, sound-words) and <a href="/gnome-name-generator/">gnome</a> (9.2, inventive compounds). The shortest belong to <a href="/satyr-name-generator/">satyr</a> (5.8), <a href="/changeling-name-generator/">changeling</a> (5.9) and <a href="/warlock-name-generator/">warlock</a> (5.9) — names built for speed, disguise and whispers. <a href="/samurai-name-generator/">Samurai</a> names average 4.5 syllables in 9.2 letters because Japanese open syllables are short; bugbear names average 2.0 syllables in 7.7 letters because the consonants do the work. Two names the same length can take twice as long to say.</p>
-<p><strong>${DR.totals.gendered} of ${DR.generators} traditions gender their names</strong>, almost always in the ending rather than the opening. The other ${DR.generators - DR.totals.gendered} — tabaxi, kenku, <a href="/warforged-name-generator/">warforged</a>, most place names — do not gender-code at all, which makes every generated name usable for any character.</p></section>
+<p><strong>Endings carry identity.</strong> ${drAngel.topEndingPct.toFixed(0)}% of ${drLink(drAngel)} names end in ${drAngel.topEnding}, the theophoric suffix behind Ariel and Gabriel. ${drLink(drChinese)} names end in ${drChinese.topEnding} ${drChinese.topEndingPct.toFixed(0)}% of the time, ${drLink(drRoman)} names in ${drRoman.topEnding} ${drRoman.topEndingPct.toFixed(0)}%, and ${drLink(drAztec)} names in the Nahuatl ${drAztec.topEnding} ${drAztec.topEndingPct.toFixed(0)}%. A tradition is often recognisable from its last two letters alone, which is why the ending matters more than the opening when you build a name by hand.</p>
+<p><strong>Some traditions barely use the alphabet.</strong> ${drLink(drNarrow[0])} names open with only ${drNarrow[0].firstLetters} different first letters; ${drLink(drDwarf)} names with ${drDwarf.firstLetters}. Place generators use 21 to 25. Narrow openings are a feature: a people whose names all start with the same handful of sounds reads as one culture instantly, with no exposition required.</p>
+<p><strong>Length follows lifestyle, and syllables are not length.</strong> The longest character names belong to ${drLink(drLong[0])} (${drLong[0].avgLen.toFixed(1)} letters, descriptive compounds), ${drLink(drLong[1])} (${drLong[1].avgLen.toFixed(1)}, sound-words) and ${drLink(drLong[2])} (${drLong[2].avgLen.toFixed(1)}, inventive compounds). The shortest belong to ${drLink(drShort[0])} (${drShort[0].avgLen.toFixed(1)}), ${drLink(drShort[1])} (${drShort[1].avgLen.toFixed(1)}) and ${drLink(drShort[2])} (${drShort[2].avgLen.toFixed(1)}) — clipped names built for speed, aliases and whispers. ${drLink(drSam)} names average ${drSam.avgSyllables.toFixed(1)} syllables in ${drSam.avgLen.toFixed(1)} letters because Japanese open syllables are short; ${drLink(drBug)} names average ${drBug.avgSyllables.toFixed(1)} syllables in ${drBug.avgLen.toFixed(1)} letters because the consonants do the work. Two names the same length can take twice as long to say.</p>
+<p><strong>${DR.totals.gendered} of ${DR.generators} traditions gender their names</strong>, almost always in the ending rather than the opening. The other ${DR.generators - DR.totals.gendered} — tabaxi, kenku, <a href="/warforged-name-generator/">warforged</a>, and all ${drPlaces.length} place and item generators — do not gender-code at all, which makes every generated name usable for any character.</p></section>
+<figure class="dr-fig">
+  <figcaption><strong>Chart 2 — Syllables vs. Length:</strong> All ${drChar.length} character traditions plotted by average letters vs. average syllables (amber = high vowel share, purple = consonant-heavy).</figcaption>
+  ${drScatterSvg()}
+</figure>
 <section class="prose"><h2>Longest and shortest character traditions</h2>${drLenTable}
-<p>Compound place names run longer by design: <a href="/guild-name-generator/">guilds</a> average 16.4 letters, <a href="/tavern-name-generator/">taverns</a> 12.7 and <a href="/ship-name-generator/">ships</a> 12.5 — two or three whole words, because a tavern sign has room a birth certificate does not.</p>
+<p>Compound place and item names run longer by design: ${drLink(drLongPlace[0])} names average ${drLongPlace[0].avgLen.toFixed(1)} letters, ${drLink(drLongPlace[1])} ${drLongPlace[1].avgLen.toFixed(1)}, ${drLink(drLongPlace[2])} ${drLongPlace[2].avgLen.toFixed(1)} and ${drLink(drLongPlace[3])} ${drLongPlace[3].avgLen.toFixed(1)} — two or three whole words, because a signboard or map legend has room a birth certificate does not.</p>
 <h2>Most and least vowel-heavy</h2>${drVowelTable}
-<h2>Most concentrated endings</h2><table><thead><tr><th>Tradition</th><th>Ending</th><th>Share of names</th></tr></thead><tbody>${drEndings.map(r=>`<tr><td>${drLink(r)}</td><td>${r.topEnding}</td><td>${r.topEndingPct.toFixed(1)}%</td></tr>`).join("")}</tbody></table>
+<h2>Most concentrated endings</h2>
+<figure class="dr-fig">
+  <figcaption><strong>Chart 3 — Signature Endings:</strong> Traditions where one 2-letter ending dominates the whole pool.</figcaption>
+  ${drEndingsSvg()}
+</figure>
+<table><thead><tr><th>Tradition</th><th>Ending</th><th>Share of names</th></tr></thead><tbody>${drEndings.slice(0, 6).map(r=>`<tr><td>${drLink(r)}</td><td>${r.topEnding}</td><td>${r.topEndingPct.toFixed(1)}%</td></tr>`).join("")}</tbody></table>
 <h2>The classic party, measured</h2><table><thead><tr><th>Tradition</th><th>Avg letters</th><th>Vowel share</th><th>Signature ending</th></tr></thead><tbody>${drParty.map(r=>`<tr><td>${drLink(r)}</td><td>${r.avgLen.toFixed(2)}</td><td>${r.vowelPct.toFixed(1)}%</td><td>${r.topEnding} (${r.topEndingPct.toFixed(1)}%)</td></tr>`).join("")}</tbody></table>
 <h2>Every tradition in the dataset</h2><table><thead><tr><th>Tradition</th><th>Sample</th><th>Avg letters</th><th>Avg syllables</th><th>Vowel share</th><th>First letters</th><th>Top ending</th></tr></thead><tbody>${drRows.map(r=>`<tr><td>${drLink(r)}</td><td>${r.sample}</td><td>${r.avgLen.toFixed(2)}</td><td>${r.avgSyllables.toFixed(2)}</td><td>${r.vowelPct.toFixed(1)}%</td><td>${r.firstLetters}</td><td>${r.topEnding} (${r.topEndingPct.toFixed(1)}%)</td></tr>`).join("")}</tbody></table></section>
 <section class="prose"><h2>What it means for naming a character</h2>
 <p>Pick by vowel share first, check the ending before the opening, and keep table names under three syllables unless the length is the joke or the title. Use narrow-opening traditions such as dwarf, yuan-ti and kenku for whole factions: shared first sounds make a cast read as one people. Star the names that survive being said aloud once at normal speed into your <a href="/bank/">Saved Name Bank</a>, and pair the shortlist with the <a href="/tools/">DM tools</a> when the party meets someone you never planned.</p>
-<h2>Download and cite the data</h2>
-<p>The full per-tradition dataset is free under CC BY 4.0: <a href="/data-report/stats.csv">stats.csv</a> and <a href="/data-report/stats.json">stats.json</a>. Suggested citation: DnD Namer, <em>The Sound of Fantasy Names</em> (2026), https://${SITE.domain}/data-report/. Bloggers and resource pages may also <a href="/embed/">embed a generator</a> or use the <a href="/api/">free name API</a> with a visible attribution link.</p>
+<h2>Download, share and cite the data</h2>
+<p>The full per-tradition dataset and summary chart are free to reuse under CC BY 4.0: <a href="/data-report/stats.csv">stats.csv</a>, <a href="/data-report/stats.json">stats.json</a>, and the high-resolution summary graphic <a href="/data-report/sound-of-fantasy-names-chart.png">sound-of-fantasy-names-chart.png</a> (1800&times;1200 PNG). Suggested citation: DnD Namer, <em>The Sound of Fantasy Names</em> (2026), https://${SITE.domain}/data-report/. Bloggers and resource pages may also <a href="/embed/">embed a generator</a> or use the <a href="/api/">free name API</a> with a visible attribution link.</p>
 <h2>Methodology and limitations</h2>
 <p>Sample: up to ${DR.samplePerGenerator} unique names per generator from a deterministic seed, using the same generation engine as the live site. Small pools, such as kenku and half-orc, reflect genuinely narrower phonotactics rather than sampling failure and are reported as-is. Syllables are a vowel-group proxy, not a linguistic transcription: it ranks traditions correctly, it does not pronounce them.</p>
 <p>Honest scope: this measures the naming traditions as documented and modelled on DnD Namer, not player behaviour. It does not claim which names players save or use; that report comes later, once saved-name instrumentation has a quarter of real data, in aggregate only. Traditions are documented models built from published naming conventions noted on each generator page, and the names are original combinations, not scraped lists. No user data is included. Corrections: <a href="mailto:hello@dndnamer.com">hello@dndnamer.com</a>. See also <a href="/methodology/">how DnD Namer works</a> and the <a href="/guides/">naming guides</a>.</p></section>`
@@ -1070,7 +1203,7 @@ const segments = {
   letters: urls.filter(u => u.includes("-names-starting-with-")),
   guides: urls.filter(u => u.startsWith("/guides/")),
   tools: ["/tools/","/tools/npc.html","/tools/tavern.html","/tools/loot.html","/tools/quest.html","/tools/town.html", ...urls.filter(u => u.startsWith("/downloads/") || u.startsWith("/book/") || u.startsWith("/embed/"))],
-  pages: ["/discord/", ...urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/"))],
+  pages: urls.filter(u => !u.includes("-name-generator/") && !u.includes("-names-starting-with-") && !u.startsWith("/guides/") && !u.startsWith("/tools/") && !u.startsWith("/downloads/") && !u.startsWith("/book/") && !u.startsWith("/embed/")),
 };
 const segNames = Object.entries(segments).filter(([,v])=>v.length).map(([name,list])=>{
   fs.writeFileSync(path.join(OUT, `sitemap-${name}.xml`),
